@@ -12,6 +12,7 @@ import {
   Sparkles,
   CheckCircle2,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { DURATION_TYPES, PLAN_TYPES, formatDurationLabel } from '../../constants';
 import api from '../../services/api';
@@ -266,11 +267,19 @@ export default function PlansManagement() {
                       )}
                     </div>
 
-                    {/* All Permissions Badge */}
-                    <div className="py-4">
-                      <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-2 text-emerald-800 text-xs font-semibold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>All Permissions & Features Enabled</span>
+                    {/* All Permissions & Quota Badges */}
+                    <div className="py-4 space-y-2">
+                      <div className="p-2.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl flex items-center gap-2 text-emerald-800 text-xs font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>All Features & Billing Enabled</span>
+                      </div>
+                      <div className="p-2.5 bg-indigo-50/60 border border-indigo-100 rounded-xl flex items-center gap-2 text-indigo-900 text-xs font-semibold">
+                        <Users className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                        <span>
+                          {plan.maxUsers > 0
+                            ? `Up to ${plan.maxUsers} Cashier Staff Login${plan.maxUsers > 1 ? 's' : ''}`
+                            : 'Unlimited Staff Logins (Multi-counter)'}
+                        </span>
                       </div>
                     </div>
                   </div>

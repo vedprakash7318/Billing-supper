@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   Save,
   CheckCircle2,
+  Users,
 } from 'lucide-react';
 import { DURATION_TYPES, PLAN_TYPES, formatDurationLabel } from '../../constants';
 import api from '../../services/api';
@@ -33,6 +34,7 @@ export default function PlanForm() {
     currency: 'INR',
     isPopular: false,
     isActive: true,
+    maxUsers: -1,
     isSmsEnabled: false,
     freeSmsQuota: 0,
     isWhatsAppEnabled: false,
@@ -58,6 +60,7 @@ export default function PlanForm() {
             currency: plan.currency || 'INR',
             isPopular: Boolean(plan.isPopular),
             isActive: Boolean(plan.isActive),
+            maxUsers: plan.maxUsers !== undefined && plan.maxUsers !== null ? Number(plan.maxUsers) : -1,
             isSmsEnabled: Boolean(plan.isSmsEnabled),
             freeSmsQuota: Number(plan.freeSmsQuota) || 0,
             isWhatsAppEnabled: Boolean(plan.isWhatsAppEnabled),
@@ -95,11 +98,11 @@ export default function PlanForm() {
         freeSmsQuota: Math.max(0, Number(formData.freeSmsQuota) || 0),
         isWhatsAppEnabled: Boolean(formData.isWhatsAppEnabled),
         freeWhatsAppQuota: Math.max(0, Number(formData.freeWhatsAppQuota) || 0),
-        // All permissions / unlimited by default
+        // Permissions & quotas
         maxInvoices: -1,
         maxCustomers: -1,
         maxProducts: -1,
-        maxUsers: -1,
+        maxUsers: Number(formData.maxUsers) === 0 ? 1 : Number(formData.maxUsers) < -1 ? -1 : Number(formData.maxUsers),
         features: ['all_permissions'],
       };
 
@@ -308,6 +311,87 @@ export default function PlanForm() {
                 </div>
               </div>
             )}
+
+            {/* Cashier & Staff Logins Limit */}
+            <div className="p-5 bg-gradient-to-br from-indigo-50/50 to-white rounded-2xl border border-indigo-100 space-y-4">
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+                      <Users className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                      Staff / Cashier Accounts Quota
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Specify how many staff / cashier accounts a store admin can create under this plan.
+                  </p>
+                </div>
+
+                <span
+                  className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                    formData.maxUsers === -1
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                  }`}
+                >
+                  {formData.maxUsers === -1
+                    ? '⚡ Unlimited Staff Logins'
+                    : `👥 Up to ${formData.maxUsers} Staff Account${formData.maxUsers > 1 ? 's' : ''}`}
+                </span>
+              </div>
+
+              {/* Quick Preset Pills */}
+              <div className="flex items-center gap-2 flex-wrap">
+                {[
+                  { label: '1 Staff (Single Counter)', value: 1 },
+                  { label: '2 Staff', value: 2 },
+                  { label: '5 Staff', value: 5 },
+                  { label: '10 Staff', value: 10 },
+                  { label: 'Unlimited (Multi-counter)', value: -1 },
+                ].map((preset) => {
+                  const isSelected = Number(formData.maxUsers) === preset.value;
+                  return (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, maxUsers: preset.value })}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/20'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Custom number input */}
+              <div className="max-w-xs pt-1">
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Custom Staff Limit (-1 for Unlimited)
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min="-1"
+                    value={formData.maxUsers}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setFormData({ ...formData, maxUsers: isNaN(val) ? -1 : val });
+                    }}
+                    placeholder="e.g. 2, 5 or -1"
+                    className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <span className="text-[10px] text-slate-400 mt-1 block">
+                  Store admin will be prevented from creating more cashier staff than this quota.
+                </span>
+              </div>
+            </div>
 
             {/* SMS & WhatsApp Messaging Support & Quotas */}
             <div className="p-5 bg-gradient-to-br from-slate-50 to-slate-100/70 rounded-2xl border border-slate-200/90 space-y-4">
