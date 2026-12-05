@@ -14,6 +14,9 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageSquareText,
+  Tags,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import api from '../../services/api';
 import { toastSuccess, toastError } from '../../utils/alerts';
@@ -54,11 +57,89 @@ export default function SupportTickets() {
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
 
+  // Tabs: 'tickets' | 'categories'
+  const [activeView, setActiveView] = useState('tickets');
+
+  // Dynamic Categories State
+  const [categories, setCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [newCatLabel, setNewCatLabel] = useState('');
+  const [newCatAdminOnly, setNewCatAdminOnly] = useState(false);
+  const [catBusy, setCatBusy] = useState(false);
+
   // Resolution Modal State
   const [activeTicket, setActiveTicket] = useState(null);
   const [resolveStatus, setResolveStatus] = useState('RESOLVED');
   const [resolutionNote, setResolutionNote] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const fetchCategories = useCallback(async () => {
+    setCatLoading(true);
+    try {
+      const res = await api.get('/super-admin/tickets/categories');
+      if (res.data?.success) {
+        setCategories(res.data.data || []);
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || 'Failed to load categories');
+    } finally {
+      setCatLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeView === 'categories') {
+      fetchCategories();
+    }
+  }, [activeView, fetchCategories]);
+
+  const handleAddCategory = async (e) => {
+    e.preventDefault();
+    if (!newCatLabel.trim()) return;
+    setCatBusy(true);
+    try {
+      const res = await api.post('/super-admin/tickets/categories', {
+        label: newCatLabel.trim(),
+        adminOnly: newCatAdminOnly,
+      });
+      if (res.data?.success) {
+        setCategories(res.data.data || []);
+        setNewCatLabel('');
+        setNewCatAdminOnly(false);
+        toastSuccess('Problem category added!');
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || 'Failed to add category');
+    } finally {
+      setCatBusy(false);
+    }
+  };
+
+  const handleToggleCategory = async (cat, field) => {
+    try {
+      const res = await api.put(`/super-admin/tickets/categories/${cat.id}`, {
+        [field]: !cat[field],
+      });
+      if (res.data?.success) {
+        setCategories(res.data.data || []);
+        toastSuccess('Category updated');
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || 'Failed to update category');
+    }
+  };
+
+  const handleDeleteCategory = async (cat) => {
+    try {
+      const res = await api.delete(`/super-admin/tickets/categories/${cat.id}`);
+      if (res.data?.success) {
+        setCategories(res.data.data || []);
+        toastSuccess('Category removed');
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || 'Failed to remove category');
+    }
+  };
 
   const fetchTickets = useCallback(async () => {
     setLoading(true);
@@ -138,10 +219,154 @@ export default function SupportTickets() {
               <span>Help & Support Ticket Desk</span>
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Manage support tokens raised by Store Admins & Employees, resolve issues, and publish resolution notes directly to their panels.
+              Manage support tokens raised by Store Admins & Employees, configure dynamic problem categories, and publish resolution notes.
             </p>
           </div>
+
+          <div className="inline-flex bg-white p-1 rounded-2xl border border-slate-200 shadow-xs gap-1 self-start">
+            <button
+              type="button"
+              onClick={() => setActiveView('tickets')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap transition-all ${
+                activeView === 'tickets'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <LifeBuoy className="w-4 h-4 shrink-0" />
+              <span>Support Tokens</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('categories')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 whitespace-nowrap transition-all ${
+                activeView === 'categories'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Tags className="w-4 h-4 shrink-0" />
+              <span>Problem Categories</span>
+            </button>
+          </div>
         </div>
+
+        {activeView === 'categories' ? (
+          <div className="space-y-5">
+            {/* Add Dynamic Category Card */}
+            <form
+              onSubmit={handleAddCategory}
+              className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4"
+            >
+              <div>
+                <h2 className="text-sm font-black text-slate-900">Add Dynamic Problem Category</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Categories added here appear dynamically in the Problem Category dropdown for Store Admins and Employees.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  type="text"
+                  required
+                  value={newCatLabel}
+                  onChange={(e) => setNewCatLabel(e.target.value)}
+                  placeholder="e.g. GST / Tax Setup, Barcode Scanner..."
+                  className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
+                />
+
+                <label className="inline-flex items-center gap-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={newCatAdminOnly}
+                    onChange={(e) => setNewCatAdminOnly(e.target.checked)}
+                    className="w-4 h-4 text-indigo-600 rounded"
+                  />
+                  <span>Store Admin Only</span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={catBusy}
+                  className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm whitespace-nowrap shrink-0 disabled:opacity-50"
+                >
+                  <Plus className="w-4 h-4 shrink-0" />
+                  <span>{catBusy ? 'Adding...' : 'Add Category'}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Dynamic Categories List */}
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-3">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 pb-2 border-b border-slate-100">
+                Configured Problem Categories ({categories.length})
+              </h3>
+
+              {catLoading ? (
+                <div className="py-8 text-center text-xs text-slate-500">Loading categories...</div>
+              ) : categories.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-500">No categories configured yet.</div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {categories.map((cat) => (
+                    <div
+                      key={cat.id}
+                      className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="text-xs font-bold text-slate-900">{cat.label}</span>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            cat.isActive
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-slate-100 text-slate-500 border-slate-200'
+                          }`}
+                        >
+                          {cat.isActive ? 'Active' : 'Hidden'}
+                        </span>
+                        {cat.adminOnly && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                            Admin Only
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCategory(cat, 'adminOnly')}
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap"
+                        >
+                          {cat.adminOnly ? 'Allow Staff Too' : 'Make Admin Only'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCategory(cat, 'isActive')}
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap ${
+                            cat.isActive
+                              ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
+                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                          }`}
+                        >
+                          {cat.isActive ? 'Disable' : 'Enable'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat)}
+                          className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600"
+                          title="Delete Category"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
 
         {/* Summary KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -267,7 +492,7 @@ export default function SupportTickets() {
                         {t.priority}
                       </span>
                       <span className="text-[11px] text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md font-semibold">
-                        {CATEGORY_LABELS[t.category] || 'Other'}
+                        {CATEGORY_LABELS[t.category] || t.category || 'Other'}
                       </span>
                     </div>
 
@@ -380,6 +605,8 @@ export default function SupportTickets() {
               </div>
             )}
           </div>
+        )}
+          </>
         )}
       </div>
 
