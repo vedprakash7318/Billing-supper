@@ -12,6 +12,7 @@ import {
   X,
   Sliders,
   Sparkles,
+  LifeBuoy,
 } from 'lucide-react';
 
 export default function SuperAdminLayout({ children }) {
@@ -70,6 +71,13 @@ export default function SuperAdminLayout({ children }) {
       icon: Sliders,
       active: location.pathname === '/super-admin/settings',
     },
+    {
+      label: 'Support Tickets',
+      href: '/super-admin/tickets',
+      icon: LifeBuoy,
+      active: location.pathname === '/super-admin/tickets',
+      badge: 'Desk',
+    },
   ];
 
   const getPageTitle = () => {
@@ -79,6 +87,7 @@ export default function SuperAdminLayout({ children }) {
     if (location.pathname.includes('/plans/') && location.pathname.endsWith('/edit')) return 'Edit Subscription Plan';
     if (location.pathname === '/super-admin/addons') return 'SMS & WhatsApp Booster Packs';
     if (location.pathname === '/super-admin/settings') return 'Global Platform Settings';
+    if (location.pathname === '/super-admin/tickets') return 'Help & Support Ticket Desk';
     if (location.pathname === '/super-admin/tenants') return 'Admins & Tenants Management';
     if (location.pathname === '/super-admin/tenants/new') return 'Create New Admin';
     if (location.pathname.includes('/tenants/') && location.pathname.endsWith('/edit')) return 'Edit Admin Details';
