@@ -585,7 +585,7 @@ export default function SupportTickets() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">Ticket Status</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { value: 'OPEN', label: 'Open' },
                     { value: 'IN_PROGRESS', label: 'In Progress' },
