@@ -28,13 +28,6 @@ const STATUS_BADGE = {
   CLOSED: 'bg-slate-100 text-slate-600 border-slate-200',
 };
 
-const PRIORITY_BADGE = {
-  LOW: 'bg-slate-100 text-slate-600',
-  MEDIUM: 'bg-indigo-50 text-indigo-700',
-  HIGH: 'bg-amber-100 text-amber-800',
-  URGENT: 'bg-rose-100 text-rose-700',
-};
-
 const CATEGORY_LABELS = {
   BILLING_POS: 'Billing & POS',
   PRINTER_HARDWARE: 'Thermal Printer / Bluetooth',
@@ -55,7 +48,6 @@ export default function SupportTickets() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [roleFilter, setRoleFilter] = useState('ALL');
-  const [priorityFilter, setPriorityFilter] = useState('ALL');
 
   // Tabs: 'tickets' | 'categories'
   const [activeView, setActiveView] = useState('tickets');
@@ -151,7 +143,6 @@ export default function SupportTickets() {
           search: search.trim(),
           status: statusFilter,
           creatorRole: roleFilter,
-          priority: priorityFilter,
         },
       });
       if (res.data?.success) {
@@ -165,7 +156,7 @@ export default function SupportTickets() {
     } finally {
       setLoading(false);
     }
-  }, [pagination.page, pagination.limit, search, statusFilter, roleFilter, priorityFilter]);
+  }, [pagination.page, pagination.limit, search, statusFilter, roleFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -389,7 +380,7 @@ export default function SupportTickets() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -431,21 +422,6 @@ export default function SupportTickets() {
             <option value="ADMIN">Store Admins Only</option>
             <option value="STAFF">Employees / Staff Only</option>
           </select>
-
-          <select
-            value={priorityFilter}
-            onChange={(e) => {
-              setPriorityFilter(e.target.value);
-              setPagination((p) => ({ ...p, page: 1 }));
-            }}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500"
-          >
-            <option value="ALL">All Priorities</option>
-            <option value="URGENT">Urgent</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-          </select>
         </div>
 
         {/* Tickets List */}
@@ -483,13 +459,6 @@ export default function SupportTickets() {
                         }`}
                       >
                         {t.status.replace('_', ' ')}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                          PRIORITY_BADGE[t.priority] || PRIORITY_BADGE.MEDIUM
-                        }`}
-                      >
-                        {t.priority}
                       </span>
                       <span className="text-[11px] text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md font-semibold">
                         {CATEGORY_LABELS[t.category] || t.category || 'Other'}
