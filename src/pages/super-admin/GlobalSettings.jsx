@@ -9,6 +9,8 @@ import {
   Save,
   RefreshCw,
   Power,
+  Download,
+  Globe,
 } from 'lucide-react';
 import api from '../../services/api';
 import { toastSuccess, toastError } from '../../utils/alerts';
@@ -23,6 +25,8 @@ export default function GlobalSettings() {
     isWhatsAppGloballyEnabled: true,
     smsDisabledNotice: 'SMS service is temporarily paused by Super Admin for maintenance.',
     whatsAppDisabledNotice: 'WhatsApp messaging is temporarily paused by Super Admin for maintenance.',
+    appDownloadUrl: '',
+    adminWebUrl: '',
   });
 
   const fetchSettings = async () => {
@@ -250,6 +254,49 @@ export default function GlobalSettings() {
                     WhatsApp sending will be paused across the app without deducting credits from merchant quota.
                   </p>
                 )}
+              </div>
+            </div>
+
+            {/* App Distribution & Onboarding Links */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-5">
+              <div className="flex items-start gap-3.5 pb-4 border-b border-slate-100">
+                <div className="p-3 rounded-2xl bg-sky-50 text-sky-600">
+                  <Download className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-base font-black text-slate-900">App Download &amp; Store Portal Links</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Included automatically in the Welcome Email sent to buyers immediately after successful payment.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Android App (APK) Installation Link
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.appDownloadUrl || ''}
+                    onChange={(e) => setSettings({ ...settings, appDownloadUrl: e.target.value })}
+                    placeholder="https://your-domain.com/downloads/billing-app.apk"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Store Admin Web Login URL</span>
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.adminWebUrl || ''}
+                    onChange={(e) => setSettings({ ...settings, adminWebUrl: e.target.value })}
+                    placeholder="https://app.yourdomain.com/login"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                  />
+                </div>
               </div>
             </div>
 
