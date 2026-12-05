@@ -56,7 +56,6 @@ export default function SupportTickets() {
   const [categories, setCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [newCatLabel, setNewCatLabel] = useState('');
-  const [newCatAdminOnly, setNewCatAdminOnly] = useState(false);
   const [catBusy, setCatBusy] = useState(false);
 
   // Resolution Modal State
@@ -92,12 +91,10 @@ export default function SupportTickets() {
     try {
       const res = await api.post('/super-admin/tickets/categories', {
         label: newCatLabel.trim(),
-        adminOnly: newCatAdminOnly,
       });
       if (res.data?.success) {
         setCategories(res.data.data || []);
         setNewCatLabel('');
-        setNewCatAdminOnly(false);
         toastSuccess('Problem category added!');
       }
     } catch (err) {
@@ -266,16 +263,6 @@ export default function SupportTickets() {
                   className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
                 />
 
-                <label className="inline-flex items-center gap-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={newCatAdminOnly}
-                    onChange={(e) => setNewCatAdminOnly(e.target.checked)}
-                    className="w-4 h-4 text-indigo-600 rounded"
-                  />
-                  <span>Store Admin Only</span>
-                </label>
-
                 <button
                   type="submit"
                   disabled={catBusy}
@@ -315,21 +302,9 @@ export default function SupportTickets() {
                         >
                           {cat.isActive ? 'Active' : 'Hidden'}
                         </span>
-                        {cat.adminOnly && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                            Admin Only
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleCategory(cat, 'adminOnly')}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap"
-                        >
-                          {cat.adminOnly ? 'Allow Staff Too' : 'Make Admin Only'}
-                        </button>
                         <button
                           type="button"
                           onClick={() => handleToggleCategory(cat, 'isActive')}
