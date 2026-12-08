@@ -11,6 +11,7 @@ import {
   Power,
   Download,
   Globe,
+  CreditCard,
 } from 'lucide-react';
 import api from '../../services/api';
 import { toastSuccess, toastError } from '../../utils/alerts';
@@ -27,6 +28,9 @@ export default function GlobalSettings() {
     whatsAppDisabledNotice: 'WhatsApp messaging is temporarily paused by Super Admin for maintenance.',
     appDownloadUrl: '',
     adminWebUrl: '',
+    razorpayKeyId: '',
+    razorpayKeySecret: '',
+    hasRazorpaySecret: false,
   });
 
   const fetchSettings = async () => {
@@ -295,6 +299,55 @@ export default function GlobalSettings() {
                     onChange={(e) => setSettings({ ...settings, adminWebUrl: e.target.value })}
                     placeholder="https://app.yourdomain.com/login"
                     className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Razorpay Gateway Keys (Optional Dashboard Override) */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-5">
+              <div className="flex items-start justify-between gap-3.5 pb-4 border-b border-slate-100">
+                <div className="flex items-start gap-3.5">
+                  <div className="p-3 rounded-2xl bg-purple-50 text-purple-600">
+                    <CreditCard className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-black text-slate-900">Razorpay Payment Gateway</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Used for Website Store Activation &amp; Admin App Plan Upgrades (fallback if not set in server environment variables).
+                    </p>
+                  </div>
+                </div>
+                {settings.hasRazorpaySecret && (
+                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
+                    Secret Configured
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Razorpay Key ID
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.razorpayKeyId || ''}
+                    onChange={(e) => setSettings({ ...settings, razorpayKeyId: e.target.value })}
+                    placeholder="rzp_test_... or rzp_live_..."
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Razorpay Key Secret {settings.hasRazorpaySecret ? '(Leave blank to keep saved)' : ''}
+                  </label>
+                  <input
+                    type="password"
+                    value={settings.razorpayKeySecret || ''}
+                    onChange={(e) => setSettings({ ...settings, razorpayKeySecret: e.target.value })}
+                    placeholder="Enter new secret to update..."
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
                   />
                 </div>
               </div>
