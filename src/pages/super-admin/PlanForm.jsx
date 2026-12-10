@@ -246,7 +246,9 @@ export default function PlanForm() {
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    {formData.durationType === 'DAILY'
+                    {formData.durationType === 'MINUTES'
+                      ? 'Number of Minutes'
+                      : formData.durationType === 'DAILY'
                       ? 'Number of Days'
                       : formData.durationType === 'WEEKLY'
                       ? 'Number of Weeks'

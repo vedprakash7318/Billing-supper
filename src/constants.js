@@ -1,4 +1,5 @@
 export const DURATION_TYPES = [
+  { value: 'MINUTES', label: 'Minute-wise (Test)', hint: 'e.g. 5 minutes (Quick live payment & expiry test)' },
   { value: 'DAILY', label: 'Day-wise (Daily)', hint: 'e.g. 1 day, 7 days, 14 days trial' },
   { value: 'WEEKLY', label: 'Week-wise (Weekly)', hint: 'e.g. 1 week, 2 weeks, 4 weeks' },
   { value: 'MONTHLY', label: 'Month-wise (Monthly)', hint: 'e.g. 1 month, 3 months, 6 months' },
@@ -37,6 +38,8 @@ export const TENANT_STATUSES = [
 export function formatDurationLabel(durationType, durationValue = 1) {
   const val = Number(durationValue) || 1;
   switch (durationType) {
+    case 'MINUTES':
+      return `${val} ${val === 1 ? 'Minute' : 'Minutes'}`;
     case 'DAILY':
       return `${val} ${val === 1 ? 'Day' : 'Days'}`;
     case 'WEEKLY':
