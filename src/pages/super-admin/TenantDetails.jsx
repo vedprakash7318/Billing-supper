@@ -164,11 +164,15 @@ export default function TenantDetails() {
   const now = new Date();
   const endDate = sub?.endDate ? new Date(sub.endDate) : null;
   const startDate = sub?.startDate ? new Date(sub.startDate) : null;
+  const msRemaining = endDate ? endDate.getTime() - now.getTime() : null;
   const daysRemaining = endDate
-    ? Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    ? Math.ceil(msRemaining / (1000 * 60 * 60 * 24))
     : null;
+  const minsRemaining = msRemaining !== null && msRemaining > 0
+    ? Math.max(1, Math.ceil(msRemaining / 60000))
+    : 0;
 
-  const isExpired = tenant.status === 'EXPIRED' || (daysRemaining !== null && daysRemaining <= 0);
+  const isExpired = tenant.status === 'EXPIRED' || (msRemaining !== null && msRemaining <= 0);
   const isTrial = tenant.status === 'TRIAL';
   const isSuspended = tenant.status === 'SUSPENDED';
 
@@ -273,8 +277,12 @@ export default function TenantDetails() {
               <div className="pl-6">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase">Validity</span>
                 <span className="text-base font-black text-slate-900">
-                  {daysRemaining !== null && daysRemaining > 0 ? (
-                    <span className="text-emerald-600">{daysRemaining} Days Left</span>
+                  {!isExpired && msRemaining > 0 ? (
+                    <span className="text-emerald-600">
+                      {sub?.plan?.durationType === 'MINUTES' || msRemaining < 24 * 60 * 60 * 1000
+                        ? (minsRemaining < 60 ? `${minsRemaining} Min Left` : `${Math.ceil(minsRemaining / 60)} Hr Left`)
+                        : `${daysRemaining} Days Left`}
+                    </span>
                   ) : (
                     <span className="text-rose-600">Expired</span>
                   )}
@@ -372,13 +380,21 @@ export default function TenantDetails() {
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500">Start Date:</span>
                       <span className="font-semibold text-slate-800">
-                        {startDate ? startDate.toLocaleDateString('en-IN') : 'N/A'}
+                        {startDate
+                          ? sub?.plan?.durationType === 'MINUTES'
+                            ? startDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                            : startDate.toLocaleDateString('en-IN')
+                          : 'N/A'}
                       </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500">End Date (Expiry):</span>
                       <span className="font-semibold text-slate-800">
-                        {endDate ? endDate.toLocaleDateString('en-IN') : 'N/A'}
+                        {endDate
+                          ? sub?.plan?.durationType === 'MINUTES'
+                            ? endDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                            : endDate.toLocaleDateString('en-IN')
+                          : 'N/A'}
                       </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-100">
