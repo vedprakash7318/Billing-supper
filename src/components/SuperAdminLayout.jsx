@@ -13,6 +13,7 @@ import {
   Sliders,
   Sparkles,
   LifeBuoy,
+  PhoneCall,
 } from 'lucide-react';
 
 export default function SuperAdminLayout({ children }) {
@@ -78,6 +79,13 @@ export default function SuperAdminLayout({ children }) {
       active: location.pathname === '/super-admin/tickets',
       badge: 'Desk',
     },
+    {
+      label: 'Demo Requests',
+      href: '/super-admin/demos',
+      icon: PhoneCall,
+      active: location.pathname === '/super-admin/demos',
+      badge: 'Leads',
+    },
   ];
 
   const getPageTitle = () => {
@@ -88,6 +96,7 @@ export default function SuperAdminLayout({ children }) {
     if (location.pathname === '/super-admin/addons') return 'SMS & WhatsApp Booster Packs';
     if (location.pathname === '/super-admin/settings') return 'Global Platform Settings';
     if (location.pathname === '/super-admin/tickets') return 'Help & Support Ticket Desk';
+    if (location.pathname === '/super-admin/demos') return 'Book Demo Requests & Leads';
     if (location.pathname === '/super-admin/tenants') return 'Admins & Tenants Management';
     if (location.pathname === '/super-admin/tenants/new') return 'Create New Admin';
     if (location.pathname.includes('/tenants/') && location.pathname.endsWith('/edit')) return 'Edit Admin Details';

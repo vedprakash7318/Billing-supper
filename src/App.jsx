@@ -12,6 +12,7 @@ import TenantDetails from './pages/super-admin/TenantDetails';
 import GlobalSettings from './pages/super-admin/GlobalSettings';
 import AddOnPacksManagement from './pages/super-admin/AddOnPacksManagement';
 import SupportTickets from './pages/super-admin/SupportTickets';
+import DemoRequests from './pages/super-admin/DemoRequests';
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem('saas_token');
@@ -121,6 +122,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <SupportTickets />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/super-admin/demos"
+        element={
+          <ProtectedRoute>
+            <DemoRequests />
           </ProtectedRoute>
         }
       />

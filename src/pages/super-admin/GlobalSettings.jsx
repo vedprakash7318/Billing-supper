@@ -11,7 +11,7 @@ import {
   Power,
   Download,
   Globe,
-  CreditCard,
+  PhoneCall,
 } from 'lucide-react';
 import api from '../../services/api';
 import { toastSuccess, toastError } from '../../utils/alerts';
@@ -28,9 +28,10 @@ export default function GlobalSettings() {
     whatsAppDisabledNotice: 'WhatsApp messaging is temporarily paused by Super Admin for maintenance.',
     appDownloadUrl: '',
     adminWebUrl: '',
-    razorpayKeyId: '',
-    razorpayKeySecret: '',
-    hasRazorpaySecret: false,
+    salesWhatsAppNumber: '',
+    supportWhatsAppNumber: '',
+    supportCallNumber: '',
+    supportEmail: 'support@billingpos.com',
   });
 
   const fetchSettings = async () => {
@@ -304,50 +305,81 @@ export default function GlobalSettings() {
               </div>
             </div>
 
-            {/* Razorpay Gateway Keys (Optional Dashboard Override) */}
+            {/* Website WhatsApp & App Support Team Contact Details */}
             <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-5">
-              <div className="flex items-start justify-between gap-3.5 pb-4 border-b border-slate-100">
-                <div className="flex items-start gap-3.5">
-                  <div className="p-3 rounded-2xl bg-purple-50 text-purple-600">
-                    <CreditCard className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">Razorpay Payment Gateway</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Used for Website Store Activation &amp; Admin App Plan Upgrades (fallback if not set in server environment variables).
-                    </p>
-                  </div>
+              <div className="flex items-start gap-3.5 pb-4 border-b border-slate-100">
+                <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-600">
+                  <PhoneCall className="w-6 h-6" />
                 </div>
-                {settings.hasRazorpaySecret && (
-                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
-                    Secret Configured
-                  </span>
-                )}
+                <div>
+                  <h2 className="text-base font-black text-slate-900">
+                    Website WhatsApp &amp; App Support Contact Details
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Website par &quot;WhatsApp Us&quot; button aur Store App ke &quot;Help &amp; Support&quot; page par yahi contact numbers dikhenge.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Razorpay Key ID
+                    Website Sales WhatsApp Number
                   </label>
                   <input
                     type="text"
-                    value={settings.razorpayKeyId || ''}
-                    onChange={(e) => setSettings({ ...settings, razorpayKeyId: e.target.value })}
-                    placeholder="rzp_test_... or rzp_live_..."
-                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                    value={settings.salesWhatsAppNumber || ''}
+                    onChange={(e) => setSettings({ ...settings, salesWhatsAppNumber: e.target.value })}
+                    placeholder="e.g. 919876543210"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-emerald-500 bg-slate-50"
                   />
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    Landing website ke WhatsApp redirect button par use hoga (country code 91 ke saath likhein).
+                  </p>
                 </div>
+
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Razorpay Key Secret {settings.hasRazorpaySecret ? '(Leave blank to keep saved)' : ''}
+                    App Support Team WhatsApp Number
                   </label>
                   <input
-                    type="password"
-                    value={settings.razorpayKeySecret || ''}
-                    onChange={(e) => setSettings({ ...settings, razorpayKeySecret: e.target.value })}
-                    placeholder="Enter new secret to update..."
+                    type="text"
+                    value={settings.supportWhatsAppNumber || ''}
+                    onChange={(e) => setSettings({ ...settings, supportWhatsAppNumber: e.target.value })}
+                    placeholder="e.g. 919876543210"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-emerald-500 bg-slate-50"
+                  />
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    Admin / Staff App ke Help &amp; Support tab me WhatsApp Live Chat link ke liye.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    App Call Support Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.supportCallNumber || ''}
+                    onChange={(e) => setSettings({ ...settings, supportCallNumber: e.target.value })}
+                    placeholder="e.g. +91 98765 43210"
                     className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+                  />
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    Admin / Staff App ke Phone Support card me dial hone wala number.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    App Support Email
+                  </label>
+                  <input
+                    type="email"
+                    value={settings.supportEmail || ''}
+                    onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+                    placeholder="support@billingpos.com"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
                   />
                 </div>
               </div>
