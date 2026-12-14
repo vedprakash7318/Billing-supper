@@ -13,6 +13,7 @@ import GlobalSettings from './pages/super-admin/GlobalSettings';
 import AddOnPacksManagement from './pages/super-admin/AddOnPacksManagement';
 import SupportTickets from './pages/super-admin/SupportTickets';
 import DemoRequests from './pages/super-admin/DemoRequests';
+import PaymentsAndAutoPay from './pages/super-admin/PaymentsAndAutoPay';
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem('saas_token');
@@ -130,6 +131,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <DemoRequests />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/super-admin/payments"
+        element={
+          <ProtectedRoute>
+            <PaymentsAndAutoPay />
           </ProtectedRoute>
         }
       />

@@ -26,6 +26,7 @@ import {
   MessageSquare,
   X,
   Plus,
+  Zap,
 } from 'lucide-react';
 import { formatDurationLabel } from '../../constants';
 import api from '../../services/api';
@@ -487,6 +488,81 @@ export default function TenantDetails() {
                 <span>Gift Free Credits to this Store</span>
               </button>
             </div>
+
+            {/* UPI AutoPay Mandate Status Card */}
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <Zap className="w-4 h-4 text-indigo-600" />
+                  <span>UPI AutoPay Mandate</span>
+                </div>
+                {tenant.isAutoPayEnabled && tenant.autoPayStatus === 'ACTIVE' ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    AUTOPAY ON
+                  </span>
+                ) : tenant.autoPayStatus === 'CANCELLED' ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    CANCELLED
+                  </span>
+                ) : tenant.autoPayStatus === 'PAYMENT_FAILED' ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    FAILED
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                    OFF
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Locked Plan:</span>
+                  <span className="font-bold text-slate-800">{tenant.autoPayPlanName || 'Not set'}</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Recurring Amount:</span>
+                  <span className="font-black text-indigo-700">
+                    {tenant.autoPayAmount ? `₹${Number(tenant.autoPayAmount).toLocaleString('en-IN')} • ${tenant.autoPayCycle || ''}` : '-'}
+                  </span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Method:</span>
+                  <span className="font-semibold text-slate-800">{tenant.autoPayMethod || '-'}</span>
+                </div>
+                {tenant.razorpaySubscriptionId && (
+                  <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
+                    <span className="text-slate-500 shrink-0">Razorpay Sub ID:</span>
+                    <span className="font-mono text-[11px] text-indigo-700 truncate">{tenant.razorpaySubscriptionId}</span>
+                  </div>
+                )}
+                {tenant.autoPayMandateId && (
+                  <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
+                    <span className="text-slate-500 shrink-0">Mandate ID:</span>
+                    <span className="font-mono text-[11px] text-slate-700 truncate">{tenant.autoPayMandateId}</span>
+                  </div>
+                )}
+                {tenant.autoPayAuthorizedAt && (
+                  <div className="flex justify-between py-1">
+                    <span className="text-slate-500">Authorized On:</span>
+                    <span className="font-semibold text-slate-700">
+                      {new Date(tenant.autoPayAuthorizedAt).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                )}
+                {tenant.autoPayFailureReason && !tenant.isAutoPayEnabled && (
+                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1">
+                    Note: {tenant.autoPayFailureReason}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Business & Admin Account Specs */}
@@ -556,6 +632,78 @@ export default function TenantDetails() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Payment Records History Table (Includes ₹1 AutoPay Verifications, Plan Buys, Boosters) */}
+        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-emerald-600" />
+              <span>Razorpay Payment Records ({tenant.payments?.length || 0})</span>
+            </h2>
+            <Link
+              to="/super-admin/payments"
+              className="text-xs font-bold text-indigo-600 hover:text-indigo-800"
+            >
+              View All Platform Payments
+            </Link>
+          </div>
+
+          {!tenant.payments || tenant.payments.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-400">
+              No individual payment gateway records logged for this store yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="py-3 px-4">Date & Time</th>
+                    <th className="py-3 px-4">Type</th>
+                    <th className="py-3 px-4">Plan / Item</th>
+                    <th className="py-3 px-4">Amount</th>
+                    <th className="py-3 px-4">Method & Payment ID</th>
+                    <th className="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tenant.payments.map((p) => (
+                    <tr key={p._id} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                        {new Date(p.createdAt).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-indigo-700">{p.type}</td>
+                      <td className="py-3 px-4 text-slate-800 font-semibold">{p.planName || '-'}</td>
+                      <td className="py-3 px-4 font-black text-slate-900">₹{Number(p.amount || 0).toLocaleString('en-IN')}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-slate-700">{p.paymentMethod || 'RAZORPAY'}</div>
+                        {p.razorpayPaymentId && (
+                          <div className="font-mono text-[10px] text-slate-500">{p.razorpayPaymentId}</div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            p.status === 'SUCCESS'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          {p.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         {/* Subscription History Table */}

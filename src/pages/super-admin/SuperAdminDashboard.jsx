@@ -155,9 +155,14 @@ export default function SuperAdminDashboard() {
               <div className="text-3xl font-extrabold text-slate-900">
                 ₹{loading ? '...' : (stats?.totalRevenue ?? 0).toLocaleString('en-IN')}
               </div>
-              <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-600 font-semibold">
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Across all dynamic plans</span>
+              <div className="flex items-center justify-between gap-2 mt-1 text-xs font-semibold">
+                <span className="flex items-center gap-1.5 text-emerald-600">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>{stats?.autoPayActiveCount ?? 0} AutoPay ON</span>
+                </span>
+                <Link to="/super-admin/payments" className="text-indigo-600 hover:underline text-[11px]">
+                  Payments →
+                </Link>
               </div>
             </div>
           </div>

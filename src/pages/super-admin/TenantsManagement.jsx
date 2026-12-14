@@ -20,6 +20,7 @@ import {
   Smartphone,
   MessageSquare,
   X,
+  Zap,
 } from 'lucide-react';
 import { TENANT_STATUSES } from '../../constants';
 import api from '../../services/api';
@@ -41,6 +42,7 @@ export default function TenantsManagement() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [plansList, setPlansList] = useState([]);
   const [selectedPlanId, setSelectedPlanId] = useState('ALL');
+  const [autoPayFilter, setAutoPayFilter] = useState('ALL');
 
   // Booster Modal State
   const [boosterModalTenant, setBoosterModalTenant] = useState(null);
@@ -99,6 +101,7 @@ export default function TenantsManagement() {
         search: search.trim(),
         status: statusFilter,
         planId: selectedPlanId,
+        autoPay: autoPayFilter,
         sortBy: 'createdAt',
         sortOrder: 'desc',
       };
@@ -113,7 +116,7 @@ export default function TenantsManagement() {
     } finally {
       setLoading(false);
     }
-  }, [pagination.page, pagination.limit, search, statusFilter, selectedPlanId]);
+  }, [pagination.page, pagination.limit, search, statusFilter, selectedPlanId, autoPayFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -187,7 +190,7 @@ export default function TenantsManagement() {
 
         {/* Server-Side Controls */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
@@ -240,6 +243,22 @@ export default function TenantsManagement() {
 
             <div>
               <select
+                value={autoPayFilter}
+                onChange={(e) => {
+                  setAutoPayFilter(e.target.value);
+                  setPagination((p) => ({ ...p, page: 1 }));
+                }}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="ALL">All AutoPay Status</option>
+                <option value="ACTIVE">AutoPay ON</option>
+                <option value="OFF">AutoPay OFF</option>
+                <option value="CANCELLED">AutoPay Cancelled</option>
+              </select>
+            </div>
+
+            <div>
+              <select
                 value={pagination.limit}
                 onChange={(e) => {
                   setPagination((p) => ({ ...p, limit: Number(e.target.value), page: 1 }));
@@ -287,6 +306,7 @@ export default function TenantsManagement() {
                     <th className="py-3.5 px-5">Active Plan</th>
                     <th className="py-3.5 px-5">Status & Validity</th>
                     <th className="py-3.5 px-5">Payment</th>
+                    <th className="py-3.5 px-5">AutoPay</th>
                     <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -395,6 +415,30 @@ export default function TenantsManagement() {
                             <p className="text-[11px] font-bold text-slate-800 mt-1">
                               ₹{sub.amountPaid.toLocaleString('en-IN')}
                             </p>
+                          )}
+                        </td>
+
+                        <td className="py-4 px-5">
+                          {tenant.isAutoPayEnabled && tenant.autoPayStatus === 'ACTIVE' ? (
+                            <div>
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                <Zap className="w-3 h-3 fill-emerald-600 text-emerald-600" />
+                                <span>ON</span>
+                              </span>
+                              <p className="text-[10px] font-bold text-indigo-700 mt-1">
+                                ₹{Number(tenant.autoPayAmount || 0).toLocaleString('en-IN')} • {tenant.autoPayCycle || 'Recurring'}
+                              </p>
+                            </div>
+                          ) : tenant.autoPayStatus === 'CANCELLED' ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              Cancelled
+                            </span>
+                          ) : tenant.autoPayStatus === 'PAYMENT_FAILED' ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                              Failed
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-semibold text-slate-400">OFF</span>
                           )}
                         </td>
 

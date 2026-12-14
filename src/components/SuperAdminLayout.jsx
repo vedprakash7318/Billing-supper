@@ -14,6 +14,7 @@ import {
   Sparkles,
   LifeBuoy,
   PhoneCall,
+  CreditCard,
 } from 'lucide-react';
 
 export default function SuperAdminLayout({ children }) {
@@ -67,6 +68,13 @@ export default function SuperAdminLayout({ children }) {
       badge: 'Booster',
     },
     {
+      label: 'Payments & AutoPay',
+      href: '/super-admin/payments',
+      icon: CreditCard,
+      active: location.pathname === '/super-admin/payments',
+      badge: 'Live',
+    },
+    {
       label: 'Global Settings',
       href: '/super-admin/settings',
       icon: Sliders,
@@ -97,6 +105,7 @@ export default function SuperAdminLayout({ children }) {
     if (location.pathname === '/super-admin/settings') return 'Global Platform Settings';
     if (location.pathname === '/super-admin/tickets') return 'Help & Support Ticket Desk';
     if (location.pathname === '/super-admin/demos') return 'Book Demo Requests & Leads';
+    if (location.pathname === '/super-admin/payments') return 'Payments & AutoPay Monitor';
     if (location.pathname === '/super-admin/tenants') return 'Admins & Tenants Management';
     if (location.pathname === '/super-admin/tenants/new') return 'Create New Admin';
     if (location.pathname.includes('/tenants/') && location.pathname.endsWith('/edit')) return 'Edit Admin Details';
