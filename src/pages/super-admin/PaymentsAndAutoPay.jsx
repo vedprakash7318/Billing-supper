@@ -338,6 +338,7 @@ export default function PaymentsAndAutoPay() {
                             <td className="py-3.5 px-5">
                               <div className="font-semibold text-slate-800">{p.planName || '-'}</div>
                               {p.cycleLabel && <div className="text-[10px] text-slate-400">{p.cycleLabel}</div>}
+                              {p.notes && <div className="text-[10px] text-slate-500 max-w-xs truncate" title={p.notes}>{p.notes}</div>}
                             </td>
                             <td className="py-3.5 px-5 font-black text-slate-900 text-sm">
                               ₹{Number(p.amount || 0).toLocaleString('en-IN')}

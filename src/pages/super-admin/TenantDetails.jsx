@@ -634,148 +634,205 @@ export default function TenantDetails() {
           </div>
         </div>
 
-        {/* Payment Records History Table (Includes ₹1 AutoPay Verifications, Plan Buys, Boosters) */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-emerald-600" />
-              <span>Razorpay Payment Records ({tenant.payments?.length || 0})</span>
-            </h2>
-            <Link
-              to="/super-admin/payments"
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800"
-            >
-              View All Platform Payments
-            </Link>
-          </div>
+        {/* Unified Payment & Subscription History Table */}
+        {(() => {
+          const subsById = new Map((tenant.subscriptions || []).map((s) => [String(s._id), s]));
+          const subsByTx = new Map(
+            (tenant.subscriptions || [])
+              .filter((s) => s.transactionRef)
+              .map((s) => [String(s.transactionRef), s])
+          );
+          const matchedSubIds = new Set();
 
-          {!tenant.payments || tenant.payments.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">
-              No individual payment gateway records logged for this store yet.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="py-3 px-4">Date & Time</th>
-                    <th className="py-3 px-4">Type</th>
-                    <th className="py-3 px-4">Plan / Item</th>
-                    <th className="py-3 px-4">Amount</th>
-                    <th className="py-3 px-4">Method & Payment ID</th>
-                    <th className="py-3 px-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {tenant.payments.map((p) => (
-                    <tr key={p._id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
-                        {new Date(p.createdAt).toLocaleString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </td>
-                      <td className="py-3 px-4 font-bold text-indigo-700">{p.type}</td>
-                      <td className="py-3 px-4 text-slate-800 font-semibold">{p.planName || '-'}</td>
-                      <td className="py-3 px-4 font-black text-slate-900">₹{Number(p.amount || 0).toLocaleString('en-IN')}</td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-700">{p.paymentMethod || 'RAZORPAY'}</div>
-                        {p.razorpayPaymentId && (
-                          <div className="font-mono text-[10px] text-slate-500">{p.razorpayPaymentId}</div>
-                        )}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            p.status === 'SUCCESS'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-700'
-                          }`}
-                        >
-                          {p.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+          const purposeMap = {
+            PLAN_PURCHASE: { label: 'Plan Purchase', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+            AUTOPAY_VERIFICATION: { label: 'AutoPay Mandate Verify (₹1)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            AUTOPAY_RENEWAL: { label: 'AutoPay Auto-Renewal', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+            BOOSTER_RECHARGE: { label: 'SMS / WhatsApp Booster', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+          };
 
-        {/* Subscription History Table */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-indigo-600" />
-              <span>Full Subscription History ({tenant.subscriptions?.length || 0})</span>
-            </h2>
-            <Link
-              to={`/super-admin/tenants/${tenant.id || tenant._id}/extend`}
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Add New Subscription Cycle</span>
-            </Link>
-          </div>
+          const unifiedRows = [];
 
-          {!tenant.subscriptions || tenant.subscriptions.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
-              No previous subscription records found.
+          for (const p of tenant.payments || []) {
+            const linkedSub =
+              (p.subscription && subsById.get(String(p.subscription))) ||
+              (p.razorpayPaymentId && subsByTx.get(String(p.razorpayPaymentId))) ||
+              null;
+            if (linkedSub) matchedSubIds.add(String(linkedSub._id));
+
+            const badge = purposeMap[p.type] || { label: p.type || 'Payment', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+            unifiedRows.push({
+              key: `pay_${p._id}`,
+              createdAt: p.createdAt,
+              badge,
+              title: linkedSub?.plan?.name || p.planName || 'Payment Transaction',
+              durationText: linkedSub?.plan
+                ? formatDurationLabel(linkedSub.plan.durationType, linkedSub.plan.durationValue)
+                : p.cycleLabel || '',
+              startDate: linkedSub?.startDate || null,
+              endDate: linkedSub?.endDate || null,
+              reason: p.notes || linkedSub?.notes || '',
+              amount: Number(p.amount ?? linkedSub?.amountPaid ?? 0),
+              mode: p.paymentMethod || linkedSub?.paymentMethod || 'RAZORPAY',
+              verifiedVia: p.verifiedVia || '',
+              paymentId: p.razorpayPaymentId || linkedSub?.transactionRef || '',
+              subscriptionId: p.razorpaySubscriptionId || '',
+              orderId: p.razorpayOrderId || '',
+              status: p.status || linkedSub?.status || 'SUCCESS',
+            });
+          }
+
+          for (const s of tenant.subscriptions || []) {
+            if (matchedSubIds.has(String(s._id))) continue;
+            const isFree = s.paymentStatus === 'FREE' || Number(s.amountPaid || 0) === 0;
+            const badge = isFree
+              ? { label: 'Free Trial / Free Plan', cls: 'bg-sky-50 text-sky-700 border-sky-200' }
+              : { label: 'Subscription Cycle', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+
+            unifiedRows.push({
+              key: `sub_${s._id}`,
+              createdAt: s.createdAt || s.startDate,
+              badge,
+              title: s.plan?.name || 'Subscription Plan',
+              durationText: s.plan ? formatDurationLabel(s.plan.durationType, s.plan.durationValue) : '',
+              startDate: s.startDate,
+              endDate: s.endDate,
+              reason: s.notes || (isFree ? 'Free Trial / Complimentary Activation' : 'Subscription Activated'),
+              amount: Number(s.amountPaid || 0),
+              mode: s.paymentMethod || (isFree ? 'FREE' : 'MANUAL'),
+              verifiedVia: '',
+              paymentId: s.transactionRef || '',
+              subscriptionId: '',
+              orderId: '',
+              status: s.paymentStatus === 'PAID' ? (s.status || 'PAID') : (s.status || 'FREE'),
+            });
+          }
+
+          unifiedRows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+          return (
+            <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-indigo-600" />
+                    <span>Payment & Subscription History ({unifiedRows.length})</span>
+                  </h2>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Har payment kyu hua (Plan, AutoPay ₹1 Verify, Renewal, Booster) aur kis mode se hua — sab ek jagah.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/super-admin/payments"
+                    className="text-xs font-bold text-slate-600 hover:text-indigo-700"
+                  >
+                    All Platform Payments
+                  </Link>
+                  <Link
+                    to={`/super-admin/tenants/${tenant.id || tenant._id}/extend`}
+                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Add New Subscription Cycle</span>
+                  </Link>
+                </div>
+              </div>
+
+              {unifiedRows.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  No payment or subscription history found for this store yet.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th className="py-3 px-4">Date & Time</th>
+                        <th className="py-3 px-4">Kyu Hua (Purpose & Plan)</th>
+                        <th className="py-3 px-4">Validity</th>
+                        <th className="py-3 px-4">Amount</th>
+                        <th className="py-3 px-4">Payment Mode & Ref</th>
+                        <th className="py-3 px-4">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {unifiedRows.map((row) => (
+                        <tr key={row.key} className="hover:bg-slate-50/50 transition-colors align-top">
+                          <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                            {new Date(row.createdAt).toLocaleString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </td>
+                          <td className="py-3.5 px-4 max-w-xs">
+                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${row.badge.cls}`}>
+                              {row.badge.label}
+                            </span>
+                            <div className="font-bold text-slate-900 mt-1">
+                              {row.title}
+                              {row.durationText && (
+                                <span className="text-[10px] text-slate-400 font-normal ml-1.5">
+                                  ({row.durationText})
+                                </span>
+                              )}
+                            </div>
+                            {row.reason && (
+                              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{row.reason}</p>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap text-[11px]">
+                            {row.startDate && row.endDate ? (
+                              <>
+                                <div>
+                                  From: {new Date(row.startDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                </div>
+                                <div>
+                                  Till: {new Date(row.endDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                </div>
+                              </>
+                            ) : (
+                              <span className="text-slate-400">-</span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 font-black text-slate-900 whitespace-nowrap">
+                            {row.amount === 0 ? 'Free (₹0)' : `₹${row.amount.toLocaleString('en-IN')}`}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-slate-800">{row.mode}</div>
+                            {row.verifiedVia && (
+                              <div className="text-[10px] text-slate-400">via {row.verifiedVia}</div>
+                            )}
+                            {row.paymentId && (
+                              <div className="font-mono text-[10px] text-slate-500">{row.paymentId}</div>
+                            )}
+                            {row.subscriptionId && (
+                              <div className="font-mono text-[10px] text-indigo-600">{row.subscriptionId}</div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                row.status === 'FAILED' || row.status === 'EXPIRED'
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              {row.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="py-3 px-4">Plan Name</th>
-                    <th className="py-3 px-4">Start Date</th>
-                    <th className="py-3 px-4">End Date</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Amount Paid</th>
-                    <th className="py-3 px-4">Payment Method</th>
-                    <th className="py-3 px-4">Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {tenant.subscriptions.map((s) => (
-                    <tr key={s._id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">
-                        {s.plan?.name || 'Subscription Plan'}
-                        <span className="block text-[10px] text-slate-400 font-normal">
-                          {formatDurationLabel(s.plan?.durationType, s.plan?.durationValue)}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-700">
-                        {new Date(s.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-700">
-                        {new Date(s.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                          {s.status}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900">
-                        ₹{s.amountPaid?.toLocaleString('en-IN') || 0}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600 font-mono text-[11px]">
-                        {s.paymentMethod || 'MANUAL'}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-500 italic text-[11px]">
-                        {s.notes || '-'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+          );
+        })()}
 
         {/* FREE BOOSTER GRANT MODAL */}
         {boosterModalOpen && (
