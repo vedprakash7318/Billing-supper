@@ -338,11 +338,11 @@ export default function TenantDetails() {
           </div>
         </div>
 
-        {/* Detailed Panels */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="space-y-6 lg:col-span-1">
+        {/* Detailed Panels — Row 1: Subscription License + Business & Credentials */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          <div className="lg:col-span-1 flex flex-col">
             {/* Current Subscription Card */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-5">
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-5 flex-1">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
                   <Layers className="w-4 h-4 text-indigo-600" />
@@ -423,146 +423,6 @@ export default function TenantDetails() {
                 </div>
               )}
             </div>
-
-            {/* Message & Receipt Quotas Card */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Message & Receipt Quotas</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBoosterType('SMS');
-                    setBoosterCredits(100);
-                    setBoosterModalOpen(true);
-                  }}
-                  className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Gift</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 bg-indigo-50/60 rounded-2xl border border-indigo-100 space-y-1">
-                  <div className="flex items-center justify-between text-indigo-700">
-                    <Smartphone className="w-4 h-4" />
-                    <span className="text-[10px] font-bold uppercase">SMS</span>
-                  </div>
-                  <div className="text-xl font-black text-slate-900 font-mono">
-                    {tenant.smsBalance || 0}
-                  </div>
-                  <div className="text-[10px] text-slate-500 flex items-center justify-between">
-                    <span>Plan: {tenant.smsPlanBalance || 0}</span>
-                    <span className="font-bold text-indigo-700">Booster: {tenant.smsBoosterBalance || 0}</span>
-                  </div>
-                </div>
-
-                <div className="p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-100 space-y-1">
-                  <div className="flex items-center justify-between text-emerald-700">
-                    <MessageSquare className="w-4 h-4" />
-                    <span className="text-[10px] font-bold uppercase">WhatsApp</span>
-                  </div>
-                  <div className="text-xl font-black text-slate-900 font-mono">
-                    {tenant.whatsAppBalance || 0}
-                  </div>
-                  <div className="text-[10px] text-slate-500 flex items-center justify-between">
-                    <span>Plan: {tenant.whatsAppPlanBalance || 0}</span>
-                    <span className="font-bold text-emerald-700">Booster: {tenant.whatsAppBoosterBalance || 0}</span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setBoosterType('SMS');
-                  setBoosterCredits(250);
-                  setBoosterModalOpen(true);
-                }}
-                className="w-full py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-amber-500/20 cursor-pointer"
-              >
-                <Gift className="w-3.5 h-3.5" />
-                <span>Gift Free Credits to this Store</span>
-              </button>
-            </div>
-
-            {/* UPI AutoPay Mandate Status Card */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-                  <Zap className="w-4 h-4 text-indigo-600" />
-                  <span>UPI AutoPay Mandate</span>
-                </div>
-                {tenant.isAutoPayEnabled && tenant.autoPayStatus === 'ACTIVE' ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    AUTOPAY ON
-                  </span>
-                ) : tenant.autoPayStatus === 'CANCELLED' ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                    CANCELLED
-                  </span>
-                ) : tenant.autoPayStatus === 'PAYMENT_FAILED' ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                    FAILED
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
-                    OFF
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Locked Plan:</span>
-                  <span className="font-bold text-slate-800">{tenant.autoPayPlanName || 'Not set'}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Recurring Amount:</span>
-                  <span className="font-black text-indigo-700">
-                    {tenant.autoPayAmount ? `₹${Number(tenant.autoPayAmount).toLocaleString('en-IN')} • ${tenant.autoPayCycle || ''}` : '-'}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Method:</span>
-                  <span className="font-semibold text-slate-800">{tenant.autoPayMethod || '-'}</span>
-                </div>
-                {tenant.razorpaySubscriptionId && (
-                  <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
-                    <span className="text-slate-500 shrink-0">Razorpay Sub ID:</span>
-                    <span className="font-mono text-[11px] text-indigo-700 truncate">{tenant.razorpaySubscriptionId}</span>
-                  </div>
-                )}
-                {tenant.autoPayMandateId && (
-                  <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
-                    <span className="text-slate-500 shrink-0">Mandate ID:</span>
-                    <span className="font-mono text-[11px] text-slate-700 truncate">{tenant.autoPayMandateId}</span>
-                  </div>
-                )}
-                {tenant.autoPayAuthorizedAt && (
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500">Authorized On:</span>
-                    <span className="font-semibold text-slate-700">
-                      {new Date(tenant.autoPayAuthorizedAt).toLocaleString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </div>
-                )}
-                {tenant.autoPayFailureReason && !tenant.isAutoPayEnabled && (
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1">
-                    Note: {tenant.autoPayFailureReason}
-                  </p>
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Business & Admin Account Specs */}
@@ -630,6 +490,151 @@ export default function TenantDetails() {
                   <span className="font-bold text-emerald-700">{tenant.owner?.status || 'ACTIVE'}</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Row 2: Message & Receipt Quotas + UPI AutoPay Mandate (Side by Side) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          {/* Message & Receipt Quotas Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>Message & Receipt Quotas</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBoosterType('SMS');
+                    setBoosterCredits(100);
+                    setBoosterModalOpen(true);
+                  }}
+                  className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Gift</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3.5 bg-indigo-50/60 rounded-2xl border border-indigo-100 space-y-1">
+                  <div className="flex items-center justify-between text-indigo-700">
+                    <Smartphone className="w-4 h-4" />
+                    <span className="text-[10px] font-bold uppercase">SMS</span>
+                  </div>
+                  <div className="text-xl font-black text-slate-900 font-mono">
+                    {tenant.smsBalance || 0}
+                  </div>
+                  <div className="text-[10px] text-slate-500 flex items-center justify-between">
+                    <span>Plan: {tenant.smsPlanBalance || 0}</span>
+                    <span className="font-bold text-indigo-700">Booster: {tenant.smsBoosterBalance || 0}</span>
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-100 space-y-1">
+                  <div className="flex items-center justify-between text-emerald-700">
+                    <MessageSquare className="w-4 h-4" />
+                    <span className="text-[10px] font-bold uppercase">WhatsApp</span>
+                  </div>
+                  <div className="text-xl font-black text-slate-900 font-mono">
+                    {tenant.whatsAppBalance || 0}
+                  </div>
+                  <div className="text-[10px] text-slate-500 flex items-center justify-between">
+                    <span>Plan: {tenant.whatsAppPlanBalance || 0}</span>
+                    <span className="font-bold text-emerald-700">Booster: {tenant.whatsAppBoosterBalance || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setBoosterType('SMS');
+                setBoosterCredits(250);
+                setBoosterModalOpen(true);
+              }}
+              className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-amber-500/20 cursor-pointer"
+            >
+              <Gift className="w-3.5 h-3.5" />
+              <span>Gift Free Credits to this Store</span>
+            </button>
+          </div>
+
+          {/* UPI AutoPay Mandate Status Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                <Zap className="w-4 h-4 text-indigo-600" />
+                <span>UPI AutoPay Mandate</span>
+              </div>
+              {tenant.isAutoPayEnabled && tenant.autoPayStatus === 'ACTIVE' ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  AUTOPAY ON
+                </span>
+              ) : tenant.autoPayStatus === 'CANCELLED' ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  CANCELLED
+                </span>
+              ) : tenant.autoPayStatus === 'PAYMENT_FAILED' ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  FAILED
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                  OFF
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Locked Plan:</span>
+                <span className="font-bold text-slate-800">{tenant.autoPayPlanName || 'Not set'}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Recurring Amount:</span>
+                <span className="font-black text-indigo-700">
+                  {tenant.autoPayAmount ? `₹${Number(tenant.autoPayAmount).toLocaleString('en-IN')} • ${tenant.autoPayCycle || ''}` : '-'}
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Method:</span>
+                <span className="font-semibold text-slate-800">{tenant.autoPayMethod || '-'}</span>
+              </div>
+              {tenant.razorpaySubscriptionId && (
+                <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
+                  <span className="text-slate-500 shrink-0">Razorpay Sub ID:</span>
+                  <span className="font-mono text-[11px] text-indigo-700 truncate">{tenant.razorpaySubscriptionId}</span>
+                </div>
+              )}
+              {tenant.autoPayMandateId && (
+                <div className="flex justify-between py-1 border-b border-slate-100 gap-2">
+                  <span className="text-slate-500 shrink-0">Mandate ID:</span>
+                  <span className="font-mono text-[11px] text-slate-700 truncate">{tenant.autoPayMandateId}</span>
+                </div>
+              )}
+              {tenant.autoPayAuthorizedAt && (
+                <div className="flex justify-between py-1">
+                  <span className="text-slate-500">Authorized On:</span>
+                  <span className="font-semibold text-slate-700">
+                    {new Date(tenant.autoPayAuthorizedAt).toLocaleString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+              )}
+              {tenant.autoPayFailureReason && !tenant.isAutoPayEnabled && (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1">
+                  Note: {tenant.autoPayFailureReason}
+                </p>
+              )}
             </div>
           </div>
         </div>
