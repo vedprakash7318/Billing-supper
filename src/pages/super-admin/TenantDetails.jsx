@@ -40,6 +40,7 @@ export default function TenantDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [reconciling, setReconciling] = useState(false);
 
   // Free Booster Grant Modal state
   const [boosterModalOpen, setBoosterModalOpen] = useState(false);
@@ -61,6 +62,22 @@ export default function TenantDetails() {
       setError(err.response?.data?.error || err.message || 'Error fetching client details');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReconcilePayments = async () => {
+    setReconciling(true);
+    try {
+      const res = await api.post(`/super-admin/tenants/${id}/reconcile-payments`, {});
+      if (res.data?.success) {
+        const genInv = res.data?.data?.generatedInvoices || 0;
+        toastSuccess(`Razorpay sync complete${genInv > 0 ? ` (${genInv} GST invoice(s) synced)` : ''}.`);
+        fetchTenant();
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || err.message || 'Failed to reconcile with Razorpay');
+    } finally {
+      setReconciling(false);
     }
   };
 
@@ -191,6 +208,15 @@ export default function TenantDetails() {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={handleReconcilePayments}
+              disabled={reconciling}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} />
+              <span>{reconciling ? 'Syncing Razorpay...' : 'Sync / Reconcile Payment'}</span>
+            </button>
+
             <button
               onClick={() => {
                 setBoosterType('SMS');
@@ -683,6 +709,7 @@ export default function TenantDetails() {
               paymentId: p.razorpayPaymentId || linkedSub?.transactionRef || '',
               subscriptionId: p.razorpaySubscriptionId || '',
               orderId: p.razorpayOrderId || '',
+              invoiceNumber: p.invoiceNumber || linkedSub?.gstInvoiceNumber || '',
               status: p.status || linkedSub?.status || 'SUCCESS',
             });
           }
@@ -816,6 +843,9 @@ export default function TenantDetails() {
                             )}
                             {row.subscriptionId && (
                               <div className="font-mono text-[10px] text-indigo-600">{row.subscriptionId}</div>
+                            )}
+                            {row.invoiceNumber && (
+                              <div className="font-mono text-[10px] text-emerald-700 font-bold">GST Inv: {row.invoiceNumber}</div>
                             )}
                           </td>
                           <td className="py-3.5 px-4">

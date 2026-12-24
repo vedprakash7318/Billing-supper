@@ -19,7 +19,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import api from '../../services/api';
-import { toastError } from '../../utils/alerts';
+import { toastSuccess, toastError } from '../../utils/alerts';
 
 const TYPE_LABELS = {
   PLAN_PURCHASE: { label: 'Plan Purchase', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
@@ -57,6 +57,24 @@ export default function PaymentsAndAutoPay() {
     failedCount: 0,
     totalRecurringValue: 0,
   });
+
+  const [apLoadingSyncAll, setApLoadingSyncAll] = useState(false);
+
+  const handleRunAutoPaySyncAll = async () => {
+    setApLoadingSyncAll(true);
+    try {
+      const res = await api.post('/super-admin/tenants/run-autopay-sync-all', {});
+      if (res.data?.success) {
+        toastSuccess(res.data.message || 'AutoPay sync completed across due stores.');
+        fetchPayments();
+        fetchAutoPayUsers();
+      }
+    } catch (err) {
+      toastError(err.response?.data?.error || err.message || 'Failed to run AutoPay sync');
+    } finally {
+      setApLoadingSyncAll(false);
+    }
+  };
 
   const fetchPayments = useCallback(async () => {
     setPaymentsLoading(true);
@@ -130,17 +148,29 @@ export default function PaymentsAndAutoPay() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              fetchPayments();
-              fetchAutoPayUsers();
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-xs cursor-pointer shrink-0"
-          >
-            <RefreshCw className="w-4 h-4 text-indigo-600" />
-            <span>Refresh Data</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleRunAutoPaySyncAll}
+              disabled={apLoadingSyncAll}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer shrink-0 disabled:opacity-60"
+            >
+              <Zap className="w-4 h-4 fill-white" />
+              <span>{apLoadingSyncAll ? 'Syncing AutoPay...' : 'Run AutoPay Sync Now'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                fetchPayments();
+                fetchAutoPayUsers();
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-xs cursor-pointer shrink-0"
+            >
+              <RefreshCw className="w-4 h-4 text-indigo-600" />
+              <span>Refresh Data</span>
+            </button>
+          </div>
         </div>
 
         {/* Summary KPI Cards */}
@@ -351,6 +381,9 @@ export default function PaymentsAndAutoPay() {
                               {p.razorpaySubscriptionId && (
                                 <div className="font-mono text-[10px] text-indigo-600">sub: {p.razorpaySubscriptionId}</div>
                               )}
+                              {p.invoiceNumber && (
+                                <div className="font-mono text-[10px] text-emerald-700 font-bold">inv: {p.invoiceNumber}</div>
+                              )}
                             </td>
                             <td className="py-3.5 px-5">
                               {p.status === 'SUCCESS' ? (
@@ -447,8 +480,9 @@ export default function PaymentsAndAutoPay() {
                 className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500"
               >
                 <option value="ACTIVE">AutoPay ON Only</option>
-                <option value="ALL">All AutoPay History (On + Cancelled + Failed)</option>
+                <option value="ALL">All AutoPay History (On + Cancelled + Revoked + Failed)</option>
                 <option value="CANCELLED">Cancelled Only</option>
+                <option value="REVOKED">Revoked Externally</option>
                 <option value="PAYMENT_FAILED">Payment Failed Only</option>
               </select>
             </div>
@@ -526,6 +560,16 @@ export default function PaymentsAndAutoPay() {
                                 <p className="text-[10px] text-slate-500 mt-1 max-w-[180px] truncate" title={t.autoPayFailureReason}>
                                   {t.autoPayFailureReason}
                                 </p>
+                              )}
+                              {t.autoPayPaymentUrl && t.autoPayStatus === 'PAYMENT_FAILED' && (
+                                <a
+                                  href={t.autoPayPaymentUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-block mt-1 text-[10px] font-bold text-indigo-600 hover:underline"
+                                >
+                                  Open Razorpay Retry Link ↗
+                                </a>
                               )}
                             </td>
                             <td className="py-3.5 px-5">
