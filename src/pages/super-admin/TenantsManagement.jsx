@@ -323,6 +323,10 @@ export default function TenantsManagement() {
                     const isExpired = tenant.status === 'EXPIRED' || (daysRemaining !== null && daysRemaining <= 0);
                     const isTrial = tenant.status === 'TRIAL';
                     const isSuspended = tenant.status === 'SUSPENDED';
+                    const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
+                    const graceDaysTotal = tenant.graceDaysTotal ?? 4;
+                    const graceDaysRemaining = tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : 0);
+                    const isInGrace = Boolean(!isSuspended && isExpired && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
 
                     return (
                       <tr key={tenantId} className="hover:bg-slate-50/70 transition-colors">
@@ -380,6 +384,8 @@ export default function TenantsManagement() {
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                                 isSuspended
                                   ? 'bg-slate-100 text-slate-700 border-slate-300'
+                                  : isInGrace
+                                  ? 'bg-amber-50 text-amber-800 border-amber-300'
                                   : isExpired
                                   ? 'bg-rose-50 text-rose-700 border-rose-200'
                                   : isTrial
@@ -388,14 +394,18 @@ export default function TenantsManagement() {
                               }`}
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                              {isSuspended ? 'Suspended' : isExpired ? 'Expired' : isTrial ? 'Free Trial' : 'Active'}
+                              {isSuspended ? 'Suspended' : isInGrace ? `Grace (${graceDaysRemaining}/${graceDaysTotal}d)` : isExpired ? 'Expired' : isTrial ? 'Free Trial' : 'Active'}
                             </span>
 
                             {endDate && (
                               <p className="text-[11px] text-slate-500 mt-1">
                                 {daysRemaining !== null && daysRemaining > 0 ? (
                                   <span className="font-medium text-emerald-700">
-                                    {daysRemaining} days left
+                                    {daysRemaining} days left • Grace {graceDaysTotal}d ({graceEndDate ? graceEndDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '-'})
+                                  </span>
+                                ) : isInGrace && graceEndDate ? (
+                                  <span className="font-medium text-amber-700">
+                                    Grace {graceDaysRemaining}/{graceDaysTotal}d left • Ends {graceEndDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                                   </span>
                                 ) : (
                                   <span className="font-medium text-rose-600">

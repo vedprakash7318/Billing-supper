@@ -193,6 +193,10 @@ export default function TenantDetails() {
   const isExpired = tenant.status === 'EXPIRED' || (msRemaining !== null && msRemaining <= 0);
   const isTrial = tenant.status === 'TRIAL';
   const isSuspended = tenant.status === 'SUSPENDED';
+  const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
+  const graceDaysTotal = tenant.graceDaysTotal ?? 4;
+  const graceDaysRemaining = tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : graceDaysTotal);
+  const isInGrace = Boolean(!isSuspended && isExpired && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
 
   return (
     <SuperAdminLayout>
@@ -284,7 +288,7 @@ export default function TenantDetails() {
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                    {isSuspended ? 'Account Suspended' : isExpired ? 'Subscription Expired' : isTrial ? 'Free Trial' : 'Active Client'}
+                    {isSuspended ? 'Suspended Account' : isInGrace ? `Grace (${graceDaysRemaining}d left)` : isExpired ? 'Subscription Expired' : isTrial ? 'Free Trial' : 'Active Client'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-mono mt-1">
@@ -309,6 +313,10 @@ export default function TenantDetails() {
                       {sub?.plan?.durationType === 'MINUTES' || msRemaining < 24 * 60 * 60 * 1000
                         ? (minsRemaining < 60 ? `${minsRemaining} Min Left` : `${Math.ceil(minsRemaining / 60)} Hr Left`)
                         : `${daysRemaining} Days Left`}
+                    </span>
+                  ) : isInGrace && graceEndDate ? (
+                    <span className="text-amber-600">
+                      Grace {graceDaysRemaining}/{graceDaysTotal}d (Till {graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})
                     </span>
                   ) : (
                     <span className="text-rose-600">Expired</span>
@@ -422,6 +430,15 @@ export default function TenantDetails() {
                             ? endDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
                             : endDate.toLocaleDateString('en-IN')
                           : 'N/A'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-slate-100">
+                      <span className="text-slate-500">Grace Period:</span>
+                      <span className={`font-bold ${isInGrace ? 'text-amber-700' : 'text-slate-800'}`}>
+                        {graceDaysRemaining} of {graceDaysTotal} Days
+                        {graceEndDate
+                          ? ` • Ends ${graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                          : ''}
                       </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-100">
