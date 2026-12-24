@@ -845,7 +845,7 @@ export default function TenantDetails() {
                               <div className="font-mono text-[10px] text-indigo-600">{row.subscriptionId}</div>
                             )}
                             {row.invoiceNumber && (
-                              <div className="font-mono text-[10px] text-emerald-700 font-bold">GST Inv: {row.invoiceNumber}</div>
+                              <div className="font-mono text-[10px] text-emerald-700 font-bold">Receipt: {row.invoiceNumber}</div>
                             )}
                           </td>
                           <td className="py-3.5 px-4">
