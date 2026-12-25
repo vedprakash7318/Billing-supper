@@ -320,7 +320,8 @@ export default function TenantsManagement() {
                       ? Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
                       : null;
 
-                    const isExpired = tenant.status === 'EXPIRED' || (daysRemaining !== null && daysRemaining <= 0);
+                    const isAutoPayProtected = Boolean(tenant.isAutoPayProtected);
+                    const isExpired = !isAutoPayProtected && (tenant.status === 'EXPIRED' || (daysRemaining !== null && daysRemaining <= 0));
                     const isTrial = tenant.status === 'TRIAL';
                     const isSuspended = tenant.status === 'SUSPENDED';
                     const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
@@ -396,7 +397,17 @@ export default function TenantsManagement() {
                               }`}
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                              {isSuspended ? 'Suspended' : isInGrace ? `Grace (${graceDaysRemaining}/${graceDaysTotal}d)` : isExpired ? 'Expired' : isTrial ? 'Free Trial' : 'Active'}
+                              {isSuspended
+                                ? 'Suspended'
+                                : isInGrace
+                                ? `Grace (${graceDaysRemaining}/${graceDaysTotal}d)`
+                                : isAutoPayProtected && daysRemaining !== null && daysRemaining <= 0
+                                ? 'AutoPay Active'
+                                : isExpired
+                                ? 'Expired'
+                                : isTrial
+                                ? 'Free Trial'
+                                : 'Active'}
                             </span>
 
                             {endDate && (
@@ -407,6 +418,10 @@ export default function TenantsManagement() {
                                     {graceDaysTotal > 0 && graceEndDate
                                       ? ` • Grace ${graceDaysTotal}d (${graceEndDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`
                                       : ''}
+                                  </span>
+                                ) : isAutoPayProtected ? (
+                                  <span className="font-medium text-emerald-700">
+                                    AutoPay Renewal Scheduled
                                   </span>
                                 ) : isInGrace && graceEndDate ? (
                                   <span className="font-medium text-amber-700">

@@ -190,7 +190,18 @@ export default function TenantDetails() {
     ? Math.max(1, Math.ceil(msRemaining / 60000))
     : 0;
 
-  const isExpired = tenant.status === 'EXPIRED' || (msRemaining !== null && msRemaining <= 0);
+  const isAutoPayProtected = Boolean(tenant.isAutoPayProtected);
+  const isAutoPayPendingRetry = Boolean(
+    tenant.isAutoPayEnabled &&
+      tenant.autoPayStatus === 'PAYMENT_FAILED' &&
+      tenant.razorpaySubscriptionId &&
+      sub?.status !== 'HALTED' &&
+      sub?.status !== 'EXPIRED'
+  );
+  const isExpired =
+    !isAutoPayProtected &&
+    !isAutoPayPendingRetry &&
+    (tenant.status === 'EXPIRED' || (msRemaining !== null && msRemaining <= 0));
   const isTrial = tenant.status === 'TRIAL';
   const isSuspended = tenant.status === 'SUSPENDED';
   const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
@@ -290,7 +301,19 @@ export default function TenantDetails() {
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                    {isSuspended ? 'Suspended Account' : isInGrace ? `Grace (${graceDaysRemaining}d left)` : isExpired ? 'Subscription Expired' : isTrial ? 'Free Trial' : 'Active Client'}
+                    {isSuspended
+                      ? 'Suspended Account'
+                      : isInGrace
+                      ? `Grace (${graceDaysRemaining}d left)`
+                      : isAutoPayProtected && msRemaining <= 0
+                      ? 'AutoPay Active'
+                      : isAutoPayPendingRetry
+                      ? 'AutoPay Retry'
+                      : isExpired
+                      ? 'Subscription Expired'
+                      : isTrial
+                      ? 'Free Trial'
+                      : 'Active Client'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-mono mt-1">
@@ -316,6 +339,10 @@ export default function TenantDetails() {
                         ? (minsRemaining < 60 ? `${minsRemaining} Min Left` : `${Math.ceil(minsRemaining / 60)} Hr Left`)
                         : `${daysRemaining} Days Left`}
                     </span>
+                  ) : isAutoPayProtected ? (
+                    <span className="text-emerald-600">AutoPay Active</span>
+                  ) : isAutoPayPendingRetry ? (
+                    <span className="text-amber-600">AutoPay Retry</span>
                   ) : isInGrace && graceEndDate ? (
                     <span className="text-amber-600">
                       Grace {graceDaysRemaining}/{graceDaysTotal}d (Till {graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})
@@ -664,7 +691,7 @@ export default function TenantDetails() {
                 </div>
               )}
               {tenant.autoPayAuthorizedAt && (
-                <div className="flex justify-between py-1">
+                <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Authorized On:</span>
                   <span className="font-semibold text-slate-700">
                     {new Date(tenant.autoPayAuthorizedAt).toLocaleString('en-IN', {
@@ -676,6 +703,26 @@ export default function TenantDetails() {
                     })}
                   </span>
                 </div>
+              )}
+              {tenant.autoPayNextDebitAt && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Razorpay Next Debit:</span>
+                  <span className="font-bold text-indigo-700">
+                    {new Date(tenant.autoPayNextDebitAt).toLocaleString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                    {tenant.autoPayRazorpayStatus ? ` (${tenant.autoPayRazorpayStatus})` : ''}
+                  </span>
+                </div>
+              )}
+              {sub?.plan?.durationType === 'MINUTES' && tenant.isAutoPayEnabled && isExpired && (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1">
+                  Note: 5-min test plan expire ho gaya; Razorpay/NPCI Live UPI AutoPay minimum 7-day (Weekly) cycle &amp; 24h Pre-Debit Notification par hi auto-debit karta hai (5 min me auto-cut nahi hota).
+                </p>
               )}
               {tenant.autoPayFailureReason && !tenant.isAutoPayEnabled && (
                 <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1">
