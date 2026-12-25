@@ -194,9 +194,11 @@ export default function TenantDetails() {
   const isTrial = tenant.status === 'TRIAL';
   const isSuspended = tenant.status === 'SUSPENDED';
   const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
-  const graceDaysTotal = tenant.graceDaysTotal ?? 4;
-  const graceDaysRemaining = tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : graceDaysTotal);
-  const isInGrace = Boolean(!isSuspended && isExpired && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
+  const graceDaysTotal = Math.max(0, Number(tenant.graceDaysTotal ?? 0));
+  const graceDaysRemaining = graceDaysTotal > 0
+    ? (tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : graceDaysTotal))
+    : 0;
+  const isInGrace = Boolean(!isSuspended && isExpired && graceDaysTotal > 0 && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
 
   return (
     <SuperAdminLayout>
@@ -432,15 +434,17 @@ export default function TenantDetails() {
                           : 'N/A'}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-100">
-                      <span className="text-slate-500">Grace Period:</span>
-                      <span className={`font-bold ${isInGrace ? 'text-amber-700' : 'text-slate-800'}`}>
-                        {graceDaysRemaining} of {graceDaysTotal} Days
-                        {graceEndDate
-                          ? ` • Ends ${graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
-                          : ''}
-                      </span>
-                    </div>
+                    {(graceDaysTotal > 0 || isInGrace) && (
+                      <div className="flex justify-between py-1 border-b border-slate-100">
+                        <span className="text-slate-500">Grace Period:</span>
+                        <span className={`font-bold ${isInGrace ? 'text-amber-700' : 'text-slate-800'}`}>
+                          {graceDaysRemaining} of {graceDaysTotal} Days
+                          {graceEndDate
+                            ? ` • Ends ${graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                            : ''}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500">Payment Status:</span>
                       <span className="font-bold text-emerald-700 uppercase">{sub.paymentStatus || 'PAID'}</span>

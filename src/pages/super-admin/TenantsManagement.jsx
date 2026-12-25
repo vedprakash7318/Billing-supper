@@ -324,9 +324,11 @@ export default function TenantsManagement() {
                     const isTrial = tenant.status === 'TRIAL';
                     const isSuspended = tenant.status === 'SUSPENDED';
                     const graceEndDate = tenant.graceEndDate ? new Date(tenant.graceEndDate) : null;
-                    const graceDaysTotal = tenant.graceDaysTotal ?? 4;
-                    const graceDaysRemaining = tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : 0);
-                    const isInGrace = Boolean(!isSuspended && isExpired && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
+                    const graceDaysTotal = Math.max(0, Number(tenant.graceDaysTotal ?? 0));
+                    const graceDaysRemaining = graceDaysTotal > 0
+                      ? (tenant.graceDaysRemaining ?? (graceEndDate ? Math.max(0, Math.ceil((graceEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : 0))
+                      : 0;
+                    const isInGrace = Boolean(!isSuspended && isExpired && graceDaysTotal > 0 && graceDaysRemaining > 0 && graceEndDate && now <= graceEndDate);
 
                     return (
                       <tr key={tenantId} className="hover:bg-slate-50/70 transition-colors">
@@ -401,7 +403,10 @@ export default function TenantsManagement() {
                               <p className="text-[11px] text-slate-500 mt-1">
                                 {daysRemaining !== null && daysRemaining > 0 ? (
                                   <span className="font-medium text-emerald-700">
-                                    {daysRemaining} days left • Grace {graceDaysTotal}d ({graceEndDate ? graceEndDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '-'})
+                                    {daysRemaining} days left
+                                    {graceDaysTotal > 0 && graceEndDate
+                                      ? ` • Grace ${graceDaysTotal}d (${graceEndDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`
+                                      : ''}
                                   </span>
                                 ) : isInGrace && graceEndDate ? (
                                   <span className="font-medium text-amber-700">
