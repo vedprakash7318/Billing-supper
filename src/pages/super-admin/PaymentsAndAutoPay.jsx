@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  Clock,
 } from 'lucide-react';
 import api from '../../services/api';
 import { toastSuccess, toastError } from '../../utils/alerts';
@@ -242,7 +243,7 @@ export default function PaymentsAndAutoPay() {
               {paySummary.failedCount || 0}
             </div>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Mandate or auto-debit failures logged
+              {paySummary.pendingCount ? `${paySummary.pendingCount} pending • ` : ''}Mandate or auto-debit failures logged
             </p>
           </div>
         </div>
@@ -259,7 +260,7 @@ export default function PaymentsAndAutoPay() {
             }`}
           >
             <CreditCard className="w-4 h-4" />
-            <span>All Payment Records ({paySummary.totalTransactions + (paySummary.failedCount || 0)})</span>
+            <span>All Payment Records ({paySummary.totalTransactions + (paySummary.failedCount || 0) + (paySummary.pendingCount || 0)})</span>
           </button>
 
           <button
@@ -319,6 +320,7 @@ export default function PaymentsAndAutoPay() {
               >
                 <option value="ALL">All Statuses</option>
                 <option value="SUCCESS">Success Only</option>
+                <option value="PENDING">Pending Only</option>
                 <option value="FAILED">Failed Only</option>
               </select>
             </div>
@@ -390,6 +392,11 @@ export default function PaymentsAndAutoPay() {
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>SUCCESS</span>
+                                </span>
+                              ) : p.status === 'PENDING' ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                  <Clock className="w-3 h-3" />
+                                  <span>PENDING</span>
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">

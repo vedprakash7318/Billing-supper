@@ -41,6 +41,7 @@ export default function TenantDetails() {
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [reconciling, setReconciling] = useState(false);
+  const [historyStatusFilter, setHistoryStatusFilter] = useState('ALL');
 
   // Free Booster Grant Modal state
   const [boosterModalOpen, setBoosterModalOpen] = useState(false);
@@ -753,10 +754,13 @@ export default function TenantDetails() {
           const unifiedRows = [];
 
           for (const p of tenant.payments || []) {
-            const linkedSub =
-              (p.subscription && subsById.get(String(p.subscription))) ||
-              (p.razorpayPaymentId && subsByTx.get(String(p.razorpayPaymentId))) ||
-              null;
+            const canConsumeSub =
+              p.status === 'SUCCESS' && (p.type === 'PLAN_PURCHASE' || p.type === 'AUTOPAY_RENEWAL');
+            const linkedSub = canConsumeSub
+              ? (p.subscription && subsById.get(String(p.subscription))) ||
+                (p.razorpayPaymentId && subsByTx.get(String(p.razorpayPaymentId))) ||
+                null
+              : null;
             if (linkedSub) matchedSubIds.add(String(linkedSub._id));
 
             const badge = purposeMap[p.type] || { label: p.type || 'Payment', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
@@ -777,7 +781,10 @@ export default function TenantDetails() {
               paymentId: p.razorpayPaymentId || linkedSub?.transactionRef || '',
               subscriptionId: p.razorpaySubscriptionId || '',
               orderId: p.razorpayOrderId || '',
-              invoiceNumber: p.invoiceNumber || linkedSub?.gstInvoiceNumber || '',
+              invoiceNumber:
+                p.status === 'SUCCESS'
+                  ? p.invoiceNumber || (linkedSub ? linkedSub.gstInvoiceNumber : '') || ''
+                  : '',
               status: p.status || linkedSub?.status || 'SUCCESS',
             });
           }
@@ -810,19 +817,42 @@ export default function TenantDetails() {
 
           unifiedRows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+          const filteredRows = unifiedRows.filter((row) => {
+            if (historyStatusFilter === 'ALL') return true;
+            if (historyStatusFilter === 'FAILED') return row.status === 'FAILED';
+            if (historyStatusFilter === 'PENDING') return row.status === 'PENDING';
+            return row.status !== 'FAILED' && row.status !== 'PENDING';
+          });
+
           return (
             <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <CreditCard className="w-4 h-4 text-indigo-600" />
-                    <span>Payment & Subscription History ({unifiedRows.length})</span>
+                    <span>Payment & Subscription History ({filteredRows.length})</span>
                   </h2>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     Har payment kyu hua (Plan, AutoPay ₹1 Verify, Renewal, Booster) aur kis mode se hua — sab ek jagah.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    {['ALL', 'SUCCESS', 'PENDING', 'FAILED'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setHistoryStatusFilter(st)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
+                          historyStatusFilter === st
+                            ? 'bg-indigo-600 text-white shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {st === 'ALL' ? 'All' : st}
+                      </button>
+                    ))}
+                  </div>
                   <Link
                     to="/super-admin/payments"
                     className="text-xs font-bold text-slate-600 hover:text-indigo-700"
@@ -839,9 +869,9 @@ export default function TenantDetails() {
                 </div>
               </div>
 
-              {unifiedRows.length === 0 ? (
+              {filteredRows.length === 0 ? (
                 <div className="py-10 text-center text-xs text-slate-400">
-                  No payment or subscription history found for this store yet.
+                  No payment or subscription history found for this filter.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -857,7 +887,7 @@ export default function TenantDetails() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {unifiedRows.map((row) => (
+                      {filteredRows.map((row) => (
                         <tr key={row.key} className="hover:bg-slate-50/50 transition-colors align-top">
                           <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                             {new Date(row.createdAt).toLocaleString('en-IN', {
@@ -921,7 +951,9 @@ export default function TenantDetails() {
                               className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                                 row.status === 'FAILED' || row.status === 'EXPIRED'
                                   ? 'bg-rose-100 text-rose-700'
-                                  : 'bg-emerald-100 text-emerald-800'
+                                  : row.status === 'PENDING'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-emerald-100 text-emerald-800'
                               }`}
                             >
                               {row.status}
