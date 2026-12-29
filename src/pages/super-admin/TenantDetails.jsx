@@ -746,6 +746,7 @@ export default function TenantDetails() {
 
           const purposeMap = {
             PLAN_PURCHASE: { label: 'Plan Purchase', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+            ADMIN_ASSIGNED: { label: 'Super Admin', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
             AUTOPAY_VERIFICATION: { label: 'AutoPay Mandate Verify (₹1)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
             AUTOPAY_RENEWAL: { label: 'AutoPay Auto-Renewal', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
             BOOSTER_RECHARGE: { label: 'SMS / WhatsApp Booster', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -754,8 +755,14 @@ export default function TenantDetails() {
           const unifiedRows = [];
 
           for (const p of tenant.payments || []) {
+            const isSuperAdminPr =
+              p.type === 'ADMIN_ASSIGNED' ||
+              p.verifiedVia === 'SUPER_ADMIN' ||
+              p.verifiedVia === 'MANUAL' ||
+              /extended with|super admin/i.test(p.notes || '');
+            const resolvedPrType = isSuperAdminPr ? 'ADMIN_ASSIGNED' : p.type || 'PLAN_PURCHASE';
             const canConsumeSub =
-              p.status === 'SUCCESS' && (p.type === 'PLAN_PURCHASE' || p.type === 'AUTOPAY_RENEWAL');
+              p.status === 'SUCCESS' && (resolvedPrType === 'PLAN_PURCHASE' || resolvedPrType === 'AUTOPAY_RENEWAL' || resolvedPrType === 'ADMIN_ASSIGNED');
             const linkedSub = canConsumeSub
               ? (p.subscription && subsById.get(String(p.subscription))) ||
                 (p.razorpayPaymentId && subsByTx.get(String(p.razorpayPaymentId))) ||
@@ -763,7 +770,7 @@ export default function TenantDetails() {
               : null;
             if (linkedSub) matchedSubIds.add(String(linkedSub._id));
 
-            const badge = purposeMap[p.type] || { label: p.type || 'Payment', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+            const badge = purposeMap[resolvedPrType] || { label: resolvedPrType || 'Payment', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
             unifiedRows.push({
               key: `pay_${p._id}`,
               createdAt: p.createdAt,
@@ -776,14 +783,14 @@ export default function TenantDetails() {
               endDate: linkedSub?.endDate || null,
               reason: p.notes || linkedSub?.notes || '',
               amount: Number(p.amount ?? linkedSub?.amountPaid ?? 0),
-              mode: p.paymentMethod || linkedSub?.paymentMethod || 'RAZORPAY',
+              mode: p.paymentMethod || linkedSub?.paymentMethod || (resolvedPrType === 'ADMIN_ASSIGNED' ? 'MANUAL' : 'RAZORPAY'),
               verifiedVia: p.verifiedVia || '',
               paymentId: p.razorpayPaymentId || linkedSub?.transactionRef || '',
-              subscriptionId: p.razorpaySubscriptionId || '',
+              subscriptionId: resolvedPrType === 'ADMIN_ASSIGNED' ? '' : (p.razorpaySubscriptionId || ''),
               orderId: p.razorpayOrderId || '',
               invoiceNumber:
                 p.status === 'SUCCESS'
-                  ? p.invoiceNumber || (linkedSub ? linkedSub.gstInvoiceNumber : '') || ''
+                  ? p.invoiceNumber || (linkedSub && resolvedPrType !== 'ADMIN_ASSIGNED' ? linkedSub.gstInvoiceNumber : '') || ''
                   : '',
               status: p.status || linkedSub?.status || 'SUCCESS',
             });
@@ -792,9 +799,18 @@ export default function TenantDetails() {
           for (const s of tenant.subscriptions || []) {
             if (matchedSubIds.has(String(s._id))) continue;
             const isFree = s.paymentStatus === 'FREE' || Number(s.amountPaid || 0) === 0;
-            const badge = isFree
-              ? { label: 'Free Trial / Free Plan', cls: 'bg-sky-50 text-sky-700 border-sky-200' }
-              : { label: 'Subscription Cycle', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+            const isSuperAdminSub =
+              s.paymentMode === 'MANUAL' ||
+              s.paymentMethod === 'MANUAL' ||
+              /extended with|super admin/i.test(s.notes || '') ||
+              (s.paymentMode === 'AUTOPAY' && !s.transactionRef && !/autopay.*renew/i.test(s.notes || ''));
+            const badge = isSuperAdminSub
+              ? { label: 'Super Admin', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200' }
+              : isFree
+                ? { label: 'Free Trial / Free Plan', cls: 'bg-sky-50 text-sky-700 border-sky-200' }
+                : s.paymentMode === 'AUTOPAY'
+                  ? { label: 'AutoPay Auto-Renewal', cls: 'bg-purple-50 text-purple-700 border-purple-200' }
+                  : { label: 'Subscription Cycle', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
 
             unifiedRows.push({
               key: `sub_${s._id}`,
