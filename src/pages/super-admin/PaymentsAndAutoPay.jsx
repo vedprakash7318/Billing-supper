@@ -25,7 +25,7 @@ import { toastSuccess, toastError } from '../../utils/alerts';
 const TYPE_LABELS = {
   PLAN_PURCHASE: { label: 'Plan Purchase', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   ADMIN_ASSIGNED: { label: 'Super Admin', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
-  AUTOPAY_VERIFICATION: { label: 'AutoPay ₹1 Auth', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  AUTOPAY_VERIFICATION: { label: 'AutoPay Verify', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   BOOSTER_RECHARGE: { label: 'Booster Pack', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
   AUTOPAY_RENEWAL: { label: 'AutoPay Renewal', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
 };
@@ -146,7 +146,7 @@ export default function PaymentsAndAutoPay() {
               <span>Payments & AutoPay Users</span>
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Track every Razorpay transaction (Plan purchases, ₹1 AutoPay verifications, Boosters) and see which stores have AutoPay enabled.
+              Track every Razorpay transaction (Plan purchases, AutoPay verifications, Boosters) and see which stores have AutoPay enabled.
             </p>
           </div>
 
@@ -307,7 +307,7 @@ export default function PaymentsAndAutoPay() {
                 <option value="ALL">All Payment Types</option>
                 <option value="PLAN_PURCHASE">Plan Purchase</option>
                 <option value="ADMIN_ASSIGNED">Super Admin Activated</option>
-                <option value="AUTOPAY_VERIFICATION">AutoPay ₹1 Auth</option>
+                <option value="AUTOPAY_VERIFICATION">AutoPay Verify</option>
                 <option value="BOOSTER_RECHARGE">Booster Pack</option>
                 <option value="AUTOPAY_RENEWAL">AutoPay Renewal</option>
               </select>

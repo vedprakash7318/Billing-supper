@@ -778,7 +778,7 @@ export default function TenantDetails() {
           const purposeMap = {
             PLAN_PURCHASE: { label: 'Plan Purchase', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
             ADMIN_ASSIGNED: { label: 'Super Admin', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
-            AUTOPAY_VERIFICATION: { label: 'AutoPay Mandate Verify (₹1)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            AUTOPAY_VERIFICATION: { label: 'AutoPay Mandate Verify', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
             AUTOPAY_RENEWAL: { label: 'AutoPay Auto-Renewal', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
             BOOSTER_RECHARGE: { label: 'SMS / WhatsApp Booster', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
           };
@@ -880,7 +880,7 @@ export default function TenantDetails() {
                     <span>Payment & Subscription History ({filteredRows.length})</span>
                   </h2>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Har payment kyu hua (Plan, AutoPay ₹1 Verify, Renewal, Booster) aur kis mode se hua — sab ek jagah.
+                    Har payment kyu hua (Plan, AutoPay Verify, Renewal, Booster) aur kis mode se hua — sab ek jagah.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
