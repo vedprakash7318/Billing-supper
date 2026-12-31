@@ -385,6 +385,35 @@ export default function GlobalSettings() {
               </div>
             </div>
 
+            {/* Razorpay Webhook Secret Fallback Control */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h2 className="text-base font-black text-slate-900">Razorpay Webhook Secret</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Used to verify <code className="font-mono">X-Razorpay-Signature</code> on <code className="font-mono">/api/webhooks/razorpay</code> if not set in Render Environment Variables.
+                  </p>
+                </div>
+                <span
+                  className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                    settings.hasWebhookSecretConfigured
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
+                  }`}
+                >
+                  {settings.hasWebhookSecretConfigured ? 'Configured' : 'Not Configured'}
+                </span>
+              </div>
+              <input
+                type="password"
+                value={settings.razorpayWebhookSecret || ''}
+                onChange={(e) => setSettings({ ...settings, razorpayWebhookSecret: e.target.value })}
+                placeholder="Paste Razorpay Webhook Secret here to update (never shown once saved)"
+                autoComplete="new-password"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-500 bg-slate-50"
+              />
+            </div>
+
             {/* Save Buttons */}
             <div className="flex items-center justify-end gap-3 pt-4">
               <button

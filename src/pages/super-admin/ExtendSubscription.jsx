@@ -141,6 +141,7 @@ export default function ExtendSubscription() {
                     setExtendForm({
                       ...extendForm,
                       planId: e.target.value,
+                      customDays: '',
                       amountPaid: selected?.price?.toString() || '0',
                       paymentStatus:
                         selected?.planType === 'FREE_TRIAL' || selected?.planType === 'FREE'
@@ -181,7 +182,13 @@ export default function ExtendSubscription() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Payment Status</label>
                   <select
                     value={extendForm.paymentStatus}
-                    onChange={(e) => setExtendForm({ ...extendForm, paymentStatus: e.target.value })}
+                    onChange={(e) =>
+                      setExtendForm({
+                        ...extendForm,
+                        paymentStatus: e.target.value,
+                        ...(e.target.value === 'FREE' ? { amountPaid: '0' } : {}),
+                      })
+                    }
                     className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs bg-white"
                   >
                     <option value="PAID">PAID</option>
@@ -267,8 +274,12 @@ export default function ExtendSubscription() {
                       {tenant.subscriptions.map((sub) => (
                         <tr key={sub._id}>
                           <td className="py-2.5 px-3 font-semibold text-slate-800">{sub.plan?.name || 'Plan'}</td>
-                          <td className="py-2.5 px-3 text-slate-600">{new Date(sub.startDate).toLocaleDateString('en-IN')}</td>
-                          <td className="py-2.5 px-3 text-slate-600">{new Date(sub.endDate).toLocaleDateString('en-IN')}</td>
+                          <td className="py-2.5 px-3 text-slate-600">
+                            {new Date(sub.startDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-600">
+                            {new Date(sub.endDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}
+                          </td>
                           <td className="py-2.5 px-3 font-bold text-slate-800">₹{sub.amountPaid || 0}</td>
                           <td className="py-2.5 px-3">
                             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">

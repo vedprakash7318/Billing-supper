@@ -30,6 +30,8 @@ export default function PlanForm() {
     planType: 'PAID',
     durationType: 'MONTHLY',
     durationValue: 1,
+    autoPayRenewalDurationType: '',
+    autoPayRenewalDurationValue: 1,
     graceDays: 0,
     price: 999,
     currency: 'INR',
@@ -57,6 +59,8 @@ export default function PlanForm() {
             planType: plan.planType,
             durationType: plan.durationType,
             durationValue: plan.durationValue,
+            autoPayRenewalDurationType: plan.autoPayRenewalDurationType || '',
+            autoPayRenewalDurationValue: Number(plan.autoPayRenewalDurationValue) || 1,
             graceDays: Number(plan.graceDays) || 0,
             price: plan.price,
             currency: plan.currency || 'INR',
@@ -89,6 +93,11 @@ export default function PlanForm() {
         planType: formData.planType,
         durationType: formData.durationType,
         durationValue: Number(formData.durationValue) || 1,
+        autoPayRenewalDurationType: formData.autoPayRenewalDurationType || null,
+        autoPayRenewalDurationValue: formData.autoPayRenewalDurationType
+          ? Math.max(1, Number(formData.autoPayRenewalDurationValue) || 1)
+          : null,
+        graceDays: Math.max(0, Number(formData.graceDays) || 0),
         price:
           formData.planType === 'FREE_TRIAL' || formData.planType === 'FREE'
             ? 0
@@ -274,6 +283,41 @@ export default function PlanForm() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    AutoPay Intro -&gt; Renewal Cycle (Optional)
+                  </label>
+                  <select
+                    value={formData.autoPayRenewalDurationType || ''}
+                    onChange={(e) => setFormData({ ...formData, autoPayRenewalDurationType: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                  >
+                    <option value="">Same as Main Duration</option>
+                    {DURATION_TYPES.map((dt) => (
+                      <option key={dt.value} value={dt.value}>
+                        {dt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {formData.autoPayRenewalDurationType ? (
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Recurring Cycle Value (e.g. 1 Month = 30 Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={formData.autoPayRenewalDurationValue ?? 1}
+                      onChange={(e) =>
+                        setFormData({ ...formData, autoPayRenewalDurationValue: Math.max(1, Number(e.target.value) || 1) })
+                      }
+                      className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                    />
+                  </div>
+                ) : null}
+
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
                     Extra Grace Days (Optional — 0 = None)

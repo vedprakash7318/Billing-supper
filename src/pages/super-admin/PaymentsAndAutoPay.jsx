@@ -409,11 +409,13 @@ export default function PaymentsAndAutoPay() {
                             </td>
                             <td className="py-3.5 px-5 text-slate-500 whitespace-nowrap">
                               {new Date(p.createdAt).toLocaleString('en-IN', {
+                                timeZone: 'Asia/Kolkata',
                                 day: '2-digit',
                                 month: 'short',
                                 year: 'numeric',
                                 hour: '2-digit',
                                 minute: '2-digit',
+                                hour12: true,
                               })}
                             </td>
                             <td className="py-3.5 px-5 text-right">
@@ -489,9 +491,10 @@ export default function PaymentsAndAutoPay() {
                 className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500"
               >
                 <option value="ACTIVE">AutoPay ON Only</option>
-                <option value="ALL">All AutoPay History (On + Cancelled + Revoked + Failed)</option>
+                <option value="ALL">All AutoPay History (On + Cancelled + Revoked + Paused + Failed)</option>
                 <option value="CANCELLED">Cancelled Only</option>
                 <option value="REVOKED">Revoked Externally</option>
+                <option value="PAUSED">Paused via UPI App</option>
                 <option value="PAYMENT_FAILED">Payment Failed Only</option>
               </select>
             </div>
@@ -560,6 +563,14 @@ export default function PaymentsAndAutoPay() {
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                                   PAYMENT FAILED
                                 </span>
+                              ) : t.autoPayStatus === 'REVOKED' ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                  REVOKED (UPI)
+                                </span>
+                              ) : t.autoPayStatus === 'PAUSED' ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-300">
+                                  PAUSED
+                                </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                   CANCELLED
@@ -596,18 +607,22 @@ export default function PaymentsAndAutoPay() {
                               )}
                               {t.autoPayAuthorizedAt && (
                                 <div className="text-[10px] text-slate-400">
-                                  Auth: {new Date(t.autoPayAuthorizedAt).toLocaleDateString('en-IN')}
+                                  Auth: {new Date(t.autoPayAuthorizedAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
                                 </div>
                               )}
                             </td>
                             <td className="py-3.5 px-5 text-slate-700 whitespace-nowrap">
-                              {t.currentSubscription?.endDate ? (
+                              {(isActiveAp || t.autoPayStatus === 'PAYMENT_FAILED') && (t.autoPayNextDebitAt || t.currentSubscription?.endDate) ? (
                                 <span className="inline-flex items-center gap-1 font-semibold">
                                   <Calendar className="w-3.5 h-3.5 text-indigo-500" />
-                                  {new Date(t.currentSubscription.endDate).toLocaleDateString('en-IN', {
+                                  {new Date(t.autoPayNextDebitAt || t.currentSubscription.endDate).toLocaleString('en-IN', {
+                                    timeZone: 'Asia/Kolkata',
                                     day: '2-digit',
                                     month: 'short',
                                     year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hour12: true,
                                   })}
                                 </span>
                               ) : (

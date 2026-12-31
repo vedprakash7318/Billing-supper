@@ -294,6 +294,8 @@ export default function TenantDetails() {
                     className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold border ${
                       isSuspended
                         ? 'bg-slate-100 text-slate-700 border-slate-300'
+                        : isInGrace
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
                         : isExpired
                         ? 'bg-rose-50 text-rose-700 border-rose-200'
                         : isTrial
@@ -447,8 +449,8 @@ export default function TenantDetails() {
                       <span className="font-semibold text-slate-800">
                         {startDate
                           ? sub?.plan?.durationType === 'MINUTES'
-                            ? startDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-                            : startDate.toLocaleDateString('en-IN')
+                            ? startDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })
+                            : startDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })
                           : 'N/A'}
                       </span>
                     </div>
@@ -457,8 +459,8 @@ export default function TenantDetails() {
                       <span className="font-semibold text-slate-800">
                         {endDate
                           ? sub?.plan?.durationType === 'MINUTES'
-                            ? endDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-                            : endDate.toLocaleDateString('en-IN')
+                            ? endDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })
+                            : endDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })
                           : 'N/A'}
                       </span>
                     </div>
@@ -468,7 +470,7 @@ export default function TenantDetails() {
                         <span className={`font-bold ${isInGrace ? 'text-amber-700' : 'text-slate-800'}`}>
                           {graceDaysRemaining} of {graceDaysTotal} Days
                           {graceEndDate
-                            ? ` • Ends ${graceEndDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                            ? ` • Ends ${graceEndDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' })}`
                             : ''}
                         </span>
                       </div>
@@ -487,10 +489,27 @@ export default function TenantDetails() {
                     </div>
                   </div>
 
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-emerald-800 text-xs font-semibold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Full Permissions & Unlimited Access</span>
-                  </div>
+                  {isSuspended ? (
+                    <div className="p-3 bg-slate-100 border border-slate-300 rounded-2xl flex items-center gap-2 text-slate-800 text-xs font-semibold">
+                      <Ban className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Suspended — Store Login Blocked</span>
+                    </div>
+                  ) : isInGrace ? (
+                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-2 text-amber-800 text-xs font-semibold">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>Grace Period (Read-Only Access Until {graceEndDate ? graceEndDate.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Grace End'})</span>
+                    </div>
+                  ) : isExpired ? (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-2 text-rose-800 text-xs font-semibold">
+                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>Expired — Billing Paused Until Renewal</span>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-emerald-800 text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Full Permissions &amp; Unlimited Access</span>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="py-8 text-center text-xs text-slate-400">
@@ -653,6 +672,14 @@ export default function TenantDetails() {
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                   CANCELLED
                 </span>
+              ) : tenant.autoPayStatus === 'REVOKED' ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                  REVOKED (UPI)
+                </span>
+              ) : tenant.autoPayStatus === 'PAUSED' ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                  PAUSED
+                </span>
               ) : tenant.autoPayStatus === 'PAYMENT_FAILED' ? (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                   FAILED
@@ -763,7 +790,7 @@ export default function TenantDetails() {
               p.type === 'ADMIN_ASSIGNED' ||
               p.verifiedVia === 'SUPER_ADMIN' ||
               p.verifiedVia === 'MANUAL' ||
-              /extended with|super admin/i.test(p.notes || '');
+              (!String(p.razorpayPaymentId || '').startsWith('pay_') && /extended with|super admin/i.test(p.notes || ''));
             const resolvedPrType = isSuperAdminPr ? 'ADMIN_ASSIGNED' : p.type || 'PLAN_PURCHASE';
             const canConsumeSub =
               p.status === 'SUCCESS' && (resolvedPrType === 'PLAN_PURCHASE' || resolvedPrType === 'AUTOPAY_RENEWAL' || resolvedPrType === 'ADMIN_ASSIGNED');
@@ -839,9 +866,9 @@ export default function TenantDetails() {
 
           const filteredRows = unifiedRows.filter((row) => {
             if (historyStatusFilter === 'ALL') return true;
-            if (historyStatusFilter === 'FAILED') return row.status === 'FAILED';
+            if (historyStatusFilter === 'FAILED') return row.status === 'FAILED' || row.status === 'HALTED';
             if (historyStatusFilter === 'PENDING') return row.status === 'PENDING';
-            return row.status !== 'FAILED' && row.status !== 'PENDING';
+            return ['SUCCESS', 'ACTIVE', 'PAID', 'TRIAL', 'FREE'].includes(String(row.status || '').toUpperCase());
           });
 
           return (
@@ -971,9 +998,9 @@ export default function TenantDetails() {
                           <td className="py-3.5 px-4">
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                row.status === 'FAILED' || row.status === 'EXPIRED'
+                                row.status === 'FAILED' || row.status === 'EXPIRED' || row.status === 'HALTED' || row.status === 'CANCELLED'
                                   ? 'bg-rose-100 text-rose-700'
-                                  : row.status === 'PENDING'
+                                  : row.status === 'PENDING' || row.status === 'GRACE' || row.status === 'CANCELLED_AT_CYCLE_END' || row.status === 'PAUSED'
                                     ? 'bg-amber-100 text-amber-800'
                                     : 'bg-emerald-100 text-emerald-800'
                               }`}

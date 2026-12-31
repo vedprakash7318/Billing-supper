@@ -99,7 +99,7 @@ export default function OnboardAdmin() {
           ownerName: formData.ownerName,
           email: formData.email,
           password: formData.password,
-          loginUrl: 'http://localhost:3002/login',
+          loginUrl: import.meta.env.VITE_ADMIN_APP_URL || 'https://app.billingpos.in/login',
         });
         toastSuccess('Client admin created & subscription activated!');
       }
@@ -141,7 +141,7 @@ export default function OnboardAdmin() {
         {success && (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
-            <span>Admin account created and subscription activated! Redirecting to Admins directory...</span>
+            <span>Admin account created and subscription activated! Share the login credentials modal below or continue to Admins list.</span>
           </div>
         )}
 

@@ -232,6 +232,11 @@ export default function PlansManagement() {
                         <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                           {formatDurationLabel(plan.durationType, plan.durationValue)}
                         </span>
+                        {plan.autoPayRenewalDurationType && (
+                          <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+                            AutoPay -&gt; {formatDurationLabel(plan.autoPayRenewalDurationType, plan.autoPayRenewalDurationValue || 1)}
+                          </span>
+                        )}
                       </div>
 
                       {plan.isPopular && (
@@ -279,6 +284,14 @@ export default function PlansManagement() {
                           {plan.maxUsers > 0
                             ? `Up to ${plan.maxUsers} Cashier Staff Login${plan.maxUsers > 1 ? 's' : ''}`
                             : 'Unlimited Staff Logins (Multi-counter)'}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                          SMS: {plan.freeSmsQuota || 0} | WA: {plan.freeWhatsAppQuota || 0}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                          Grace: {Number(plan.graceDays) || 0}d
                         </span>
                       </div>
                     </div>
