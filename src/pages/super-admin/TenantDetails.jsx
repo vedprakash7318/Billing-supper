@@ -696,11 +696,13 @@ export default function TenantDetails() {
                   <span className="text-slate-500">Authorized On:</span>
                   <span className="font-semibold text-slate-700">
                     {new Date(tenant.autoPayAuthorizedAt).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: '2-digit',
                       month: 'short',
                       year: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
+                      hour12: true,
                     })}
                   </span>
                 </div>
@@ -710,11 +712,13 @@ export default function TenantDetails() {
                   <span className="text-slate-500">Razorpay Next Debit:</span>
                   <span className="font-bold text-indigo-700">
                     {new Date(tenant.autoPayNextDebitAt).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: '2-digit',
                       month: 'short',
                       year: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
+                      hour12: true,
                     })}
                     {tenant.autoPayRazorpayStatus ? ` (${tenant.autoPayRazorpayStatus})` : ''}
                   </span>
@@ -907,11 +911,13 @@ export default function TenantDetails() {
                         <tr key={row.key} className="hover:bg-slate-50/50 transition-colors align-top">
                           <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                             {new Date(row.createdAt).toLocaleString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
                               day: '2-digit',
                               month: 'short',
                               year: 'numeric',
                               hour: '2-digit',
                               minute: '2-digit',
+                              hour12: true,
                             })}
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
@@ -934,10 +940,10 @@ export default function TenantDetails() {
                             {row.startDate && row.endDate ? (
                               <>
                                 <div>
-                                  From: {new Date(row.startDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                  From: {new Date(row.startDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })}
                                 </div>
                                 <div>
-                                  Till: {new Date(row.endDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                  Till: {new Date(row.endDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })}
                                 </div>
                               </>
                             ) : (
